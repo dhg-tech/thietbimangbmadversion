@@ -1,0 +1,1 @@
+Activate and run the ba-interview-doc-gen skill. Load the skill from .opencode/skills/ba-interview-doc-gen/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

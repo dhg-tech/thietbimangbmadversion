@@ -1,0 +1,1 @@
+Activate and run the ba-user-story-light skill. Load the skill from .opencode/skills/ba-user-story-light/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

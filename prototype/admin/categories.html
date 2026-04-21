@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh mục sản phẩm | LTM Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .tree-view { border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; background: var(--admin-surface); }
+    .tree-node { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s; }
+    .tree-node:hover { background: rgba(255,255,255,0.02); }
+    .tree-node__left { display: flex; align-items: center; gap: 12px; }
+    .tree-node__drag { cursor: grab; color: var(--admin-text-muted); padding: 4px; }
+    .tree-node__toggle { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border-radius: 4px; cursor: pointer; color: var(--admin-text); }
+    .tree-node__icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--admin-bg); border-radius: 6px; font-size: 16px; }
+    .tree-node__name { font-weight: 600; font-size: 14px; color: var(--admin-text); }
+    .tree-node__count { font-size: 11px; padding: 2px 8px; background: rgba(79,195,247,0.15); color: #4FC3F7; border-radius: 12px; font-weight: 600; }
+    .tree-children { padding-left: 48px; border-bottom: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.1); }
+    .tree-child { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px dashed rgba(255,255,255,0.05); }
+    .tree-child:last-child { border-bottom: none; }
+    .tree-child__name { font-size: 13px; color: var(--admin-text); display: flex; align-items: center; gap: 8px; }
+    .tree-node .actions { display: flex; gap: 8px; }
+  </style>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__logo">
+      <div class="admin-sidebar__logo-icon">LTM</div>
+      <div class="admin-sidebar__logo-text">LTM Admin <small>Management Panel</small></div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Main</div>
+        <div class="admin-nav__item"><a href="index.html">Dashboard</a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Quản lý</div>
+        <div class="admin-nav__item"><a href="products.html">Sản phẩm</a></div>
+        <div class="admin-nav__item active"><a href="#">Danh mục</a></div>
+        <div class="admin-nav__item"><a href="brands.html">Hãng sản xuất</a></div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <input type="text" class="admin-topbar__search" placeholder="🔍 Tìm kiếm danh mục...">
+      <div class="admin-topbar__right">
+        <div class="admin-topbar__user">
+          <div class="admin-topbar__avatar">A</div>
+          <span class="admin-topbar__name">Admin</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+        <div>
+          <h1 style="font-size:24px;font-weight:800;margin-bottom:4px;">Danh mục sản phẩm</h1>
+          <p style="color:var(--admin-text-muted);font-size:14px;">Quản lý cây danh mục hiển thị trên website</p>
+        </div>
+        <button class="btn btn-primary" style="border-radius:8px;padding:10px 20px;font-weight:600;font-size:14px;background:var(--primary);color:white;border:none;">+ Thêm danh mục</button>
+      </div>
+
+      <div class="tree-view">
+        <!-- Node 1 -->
+        <div>
+          <div class="tree-node">
+            <div class="tree-node__left">
+              <div class="tree-node__drag">⋮⋮</div>
+              <div class="tree-node__toggle">▼</div>
+              <div class="tree-node__icon">🔌</div>
+              <div class="tree-node__name">Switch <span class="admin-badge active" style="margin-left:8px;font-size:9px;">Hiển thị</span></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;">
+              <span class="tree-node__count">2,100 SP</span>
+              <div class="actions">
+                <button class="action-btn">✏️</button>
+                <button class="action-btn delete">🗑️</button>
+              </div>
+            </div>
+          </div>
+          <div class="tree-children">
+            <div class="tree-child">
+              <div class="tree-child__name"><div class="tree-node__drag">⋮⋮</div> ↳ Switch Cisco</div>
+              <div style="display:flex;align-items:center;gap:16px;">
+                <span class="tree-node__count">1,200 SP</span>
+                <div class="actions"><button class="action-btn">✏️</button><button class="action-btn delete">🗑️</button></div>
+              </div>
+            </div>
+            <div class="tree-child">
+              <div class="tree-child__name"><div class="tree-node__drag">⋮⋮</div> ↳ Switch HPE Aruba</div>
+              <div style="display:flex;align-items:center;gap:16px;">
+                <span class="tree-node__count">450 SP</span>
+                <div class="actions"><button class="action-btn">✏️</button><button class="action-btn delete">🗑️</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Node 2 -->
+        <div>
+          <div class="tree-node">
+            <div class="tree-node__left">
+              <div class="tree-node__drag">⋮⋮</div>
+              <div class="tree-node__toggle">▼</div>
+              <div class="tree-node__icon">📡</div>
+              <div class="tree-node__name">Wifi - Access Point <span class="admin-badge active" style="margin-left:8px;font-size:9px;">Hiển thị</span></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;">
+              <span class="tree-node__count">680 SP</span>
+              <div class="actions">
+                <button class="action-btn">✏️</button>
+                <button class="action-btn delete">🗑️</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Node 3 -->
+        <div>
+          <div class="tree-node">
+            <div class="tree-node__left">
+              <div class="tree-node__drag">⋮⋮</div>
+              <div class="tree-node__toggle" style="color:var(--admin-text-muted);">▶</div>
+              <div class="tree-node__icon">🛡️</div>
+              <div class="tree-node__name">Firewall <span class="admin-badge active" style="margin-left:8px;font-size:9px;">Hiển thị</span></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;">
+              <span class="tree-node__count">450 SP</span>
+              <div class="actions">
+                <button class="action-btn">✏️</button>
+                <button class="action-btn delete">🗑️</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

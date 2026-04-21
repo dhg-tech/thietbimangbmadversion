@@ -1,0 +1,1 @@
+Activate and run the ba-html-to-react-ds-code-gen skill. Load the skill from .opencode/skills/ba-html-to-react-ds-code-gen/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

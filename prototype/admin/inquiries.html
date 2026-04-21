@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yêu cầu báo giá | LTM Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); }
+    .page-header h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .page-header p { color: var(--admin-text-muted); font-size: 14px; }
+
+    /* Status filter pills */
+    .status-pills {
+      display: flex; gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .status-pill {
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--admin-surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      color: var(--admin-text-muted);
+      cursor: pointer;
+      transition: all var(--anim-fast);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .status-pill:hover { border-color: rgba(255,255,255,0.15); color: var(--admin-text); }
+    .status-pill.active { background: rgba(27,111,168,0.15); color: var(--primary-light); border-color: rgba(27,111,168,0.3); }
+    .status-pill__dot { width: 8px; height: 8px; border-radius: 50%; }
+    .status-pill__dot.new { background: #4FC3F7; }
+    .status-pill__dot.processing { background: #FBBF24; }
+    .status-pill__dot.replied { background: #A78BFA; }
+    .status-pill__dot.done { background: #4ADE80; }
+
+    /* Inquiry detail drawer */
+    .inquiry-drawer {
+      position: fixed;
+      top: 0; right: -520px; bottom: 0;
+      width: 520px;
+      background: var(--admin-surface);
+      border-left: 1px solid rgba(255,255,255,0.1);
+      z-index: 200;
+      transition: right var(--anim-normal);
+      display: flex; flex-direction: column;
+      box-shadow: -10px 0 40px rgba(0,0,0,0.4);
+    }
+    .inquiry-drawer.open { right: 0; }
+    .inquiry-drawer__header {
+      padding: var(--space-lg);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .inquiry-drawer__title { font-size: 18px; font-weight: 700; }
+    .inquiry-drawer__close {
+      color: var(--admin-text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      transition: all var(--anim-fast);
+    }
+    .inquiry-drawer__close:hover { background: var(--admin-hover); color: var(--admin-text); }
+    .inquiry-drawer__close svg { width: 20px; height: 20px; }
+    .inquiry-drawer__body {
+      flex: 1; overflow-y: auto;
+      padding: var(--space-lg);
+    }
+    .inquiry-drawer__footer {
+      padding: var(--space-md) var(--space-lg);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      display: flex; gap: var(--space-sm);
+    }
+
+    /* Detail sections */
+    .detail-section {
+      margin-bottom: var(--space-lg);
+    }
+    .detail-section__title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--admin-text-muted);
+      margin-bottom: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .detail-row {
+      display: flex;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.02);
+    }
+    .detail-row__label {
+      width: 120px;
+      flex-shrink: 0;
+      font-size: 13px;
+      color: var(--admin-text-muted);
+    }
+    .detail-row__value {
+      font-size: 13px;
+      color: var(--admin-text);
+      font-weight: 500;
+    }
+    .detail-row__value a { color: var(--primary-light); }
+
+    /* Status change */
+    .status-select {
+      display: flex; gap: var(--space-xs);
+    }
+    .status-option {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all var(--anim-fast);
+    }
+    .status-option.new { background: rgba(79,195,247,0.1); color: #4FC3F7; border-color: rgba(79,195,247,0.2); }
+    .status-option.processing { background: rgba(251,191,36,0.1); color: #FBBF24; border-color: rgba(251,191,36,0.2); }
+    .status-option.replied { background: rgba(167,139,250,0.1); color: #A78BFA; border-color: rgba(167,139,250,0.2); }
+    .status-option.done { background: rgba(74,222,128,0.1); color: #4ADE80; border-color: rgba(74,222,128,0.2); }
+    .status-option.active-status { box-shadow: 0 0 0 2px currentColor; }
+
+    /* Admin notes */
+    .admin-notes {
+      background: var(--admin-bg);
+      border: 1px solid var(--admin-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+    }
+    .admin-notes textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--admin-text);
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 80px;
+      outline: none;
+    }
+    .admin-notes textarea::placeholder { color: var(--admin-text-muted); }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 6px; top: 0; bottom: 0;
+      width: 2px;
+      background: rgba(255,255,255,0.05);
+    }
+    .timeline-item {
+      position: relative;
+      padding-bottom: var(--space-md);
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -17px; top: 4px;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--admin-hover);
+      border: 2px solid var(--admin-surface);
+    }
+    .timeline-item.active::before { background: var(--primary-light); }
+    .timeline-item__time {
+      font-size: 11px;
+      color: var(--admin-text-muted);
+      margin-bottom: 2px;
+    }
+    .timeline-item__text {
+      font-size: 13px;
+      color: var(--admin-text);
+    }
+
+    /* Overlay */
+    .drawer-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 199;
+    }
+    .drawer-overlay.show { display: block; }
+
+    /* Export button */
+    .btn-export {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--admin-surface);
+      border: 1px solid var(--admin-border);
+      border-radius: var(--radius-md);
+      color: var(--admin-text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--anim-fast);
+    }
+    .btn-export:hover { border-color: var(--primary); color: var(--primary-light); }
+    .btn-export svg { width: 16px; height: 16px; }
+  </style>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <!-- SIDEBAR (same) -->
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__logo">
+      <div class="admin-sidebar__logo-icon">LTM</div>
+      <div class="admin-sidebar__logo-text">LTM Admin <small>Management Panel</small></div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Main</div>
+        <div class="admin-nav__item"><a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Dashboard</a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Quản lý</div>
+        <div class="admin-nav__item"><a href="products.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Sản phẩm</a></div>
+        <div class="admin-nav__item"><a href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Danh mục</a></div>
+        <div class="admin-nav__item"><a href="brands.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/></svg> Hãng sản xuất</a></div>
+        <div class="admin-nav__item"><a href="banners.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> Banner</a></div>
+        <div class="admin-nav__item"><a href="pages.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> Nội dung</a></div>
+        <div class="admin-nav__item"><a href="promotions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg> Ưu đãi</a></div>
+        <div class="admin-nav__item active"><a href="inquiries.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg> Yêu cầu báo giá <span class="admin-nav__badge">5</span></a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Hệ thống</div>
+        <div class="admin-nav__item"><a href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Tài khoản</a></div>
+        <div class="admin-nav__item"><a href="activity-log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg> Nhật ký</a></div>
+        <div class="admin-nav__item"><a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg> Cài đặt</a></div>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <input type="text" class="admin-topbar__search" placeholder="🔍 Tìm theo tên, SĐT, sản phẩm...">
+      <div class="admin-topbar__right">
+        <button class="admin-topbar__notif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="admin-topbar__notif-badge"></div></button>
+        <div class="admin-topbar__user"><div class="admin-topbar__avatar">A</div><span class="admin-topbar__name">Admin</span></div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div class="page-header">
+        <div>
+          <h1>📩 Yêu cầu báo giá</h1>
+          <p>Quản lý và phản hồi yêu cầu báo giá từ khách hàng</p>
+        </div>
+        <button class="btn-export">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export Excel
+        </button>
+      </div>
+
+      <!-- Status filter -->
+      <div class="status-pills">
+        <div class="status-pill active">Tất cả (18)</div>
+        <div class="status-pill"><span class="status-pill__dot new"></span> Mới (5)</div>
+        <div class="status-pill"><span class="status-pill__dot processing"></span> Đang xử lý (4)</div>
+        <div class="status-pill"><span class="status-pill__dot replied"></span> Đã phản hồi (3)</div>
+        <div class="status-pill"><span class="status-pill__dot done"></span> Hoàn tất (6)</div>
+      </div>
+
+      <!-- Table -->
+      <div class="admin-table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" style="accent-color:var(--primary);"></th>
+              <th>Ngày</th>
+              <th>Khách hàng</th>
+              <th>SĐT</th>
+              <th>Email</th>
+              <th>Sản phẩm</th>
+              <th>SL</th>
+              <th>Trạng thái</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr onclick="openDrawer()" style="cursor:pointer;">
+              <td><input type="checkbox" style="accent-color:var(--primary);"></td>
+              <td>01/04</td>
+              <td class="highlight">Nguyễn Văn Hùng</td>
+              <td>0912 345 678</td>
+              <td>hung.nv@techcorp.vn</td>
+              <td class="highlight">Cisco C9300-24T-A</td>
+              <td>10</td>
+              <td><span class="admin-badge new">Mới</span></td>
+              <td><div class="action-btn" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:var(--admin-text-muted);cursor:pointer;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div></td>
+            </tr>
+            <tr style="cursor:pointer;">
+              <td><input type="checkbox" style="accent-color:var(--primary);"></td>
+              <td>01/04</td>
+              <td class="highlight">Trần Thị Mai</td>
+              <td>0987 654 321</td>
+              <td>mai.tt@company.vn</td>
+              <td class="highlight">FortiGate 60F</td>
+              <td>5</td>
+              <td><span class="admin-badge new">Mới</span></td>
+              <td><div class="action-btn" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:var(--admin-text-muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div></td>
+            </tr>
+            <tr style="cursor:pointer;">
+              <td><input type="checkbox" style="accent-color:var(--primary);"></td>
+              <td>01/04</td>
+              <td class="highlight">Công ty ABC Technology</td>
+              <td>0988 111 222</td>
+              <td>info@abctech.vn</td>
+              <td class="highlight">HPE Aruba 6300M</td>
+              <td>30</td>
+              <td><span class="admin-badge new">Mới</span></td>
+              <td><div class="action-btn" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:var(--admin-text-muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div></td>
+            </tr>
+            <tr style="cursor:pointer;">
+              <td><input type="checkbox" style="accent-color:var(--primary);"></td>
+              <td>31/03</td>
+              <td class="highlight">Lê Minh Tuấn</td>
+              <td>0866 123 456</td>
+              <td>tuan.lm@gmail.com</td>
+              <td class="highlight">HPE Aruba 6100</td>
+              <td>20</td>
+              <td><span class="admin-badge processing">Đang xử lý</span></td>
+              <td><div class="action-btn" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:var(--admin-text-muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div></td>
+            </tr>
+            <tr style="cursor:pointer;">
+              <td><input type="checkbox" style="accent-color:var(--primary);"></td>
+              <td>31/03</td>
+              <td class="highlight">Phạm Quốc Bảo</td>
+              <td>0905 789 012</td>
+              <td>bao.pq@enterprise.vn</td>
+              <td class="highlight">MikroTik CRS326</td>
+              <td>3</td>
+              <td><span class="admin-badge processing">Đang xử lý</span></td>
+              <td><div class="action-btn" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:var(--admin-text-muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div></td>
+            </tr>
+            <tr style="cursor:pointer;">
+              <td><input type="checkbox" style="accent-color:var(--primary);"></td>
+              <td>30/03</td>
+              <td class="highlight">Vũ Thị Hoa</td>
+              <td>0933 456 789</td>
+              <td>hoa.vt@school.edu.vn</td>
+              <td class="highlight">Cambium XV2-2T0</td>
+              <td>50</td>
+              <td><span class="admin-badge done">Hoàn tất</span></td>
+              <td><div class="action-btn" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:var(--admin-text-muted);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="admin-pagination">
+          <span>Hiển thị 1-6 / 18 yêu cầu</span>
+          <div class="admin-pagination__pages">
+            <div class="admin-pagination__page active">1</div>
+            <div class="admin-pagination__page">2</div>
+            <div class="admin-pagination__page">3</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER: Inquiry Detail -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="inquiry-drawer" id="inquiryDrawer">
+  <div class="inquiry-drawer__header">
+    <div class="inquiry-drawer__title">Chi tiết yêu cầu #INQ-0412</div>
+    <div class="inquiry-drawer__close" onclick="closeDrawer()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </div>
+  </div>
+  <div class="inquiry-drawer__body">
+    <div class="detail-section">
+      <div class="detail-section__title">Thông tin khách hàng</div>
+      <div class="detail-row">
+        <div class="detail-row__label">Họ tên</div>
+        <div class="detail-row__value">Nguyễn Văn Hùng</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-row__label">Công ty</div>
+        <div class="detail-row__value">Công ty CP Công nghệ TechCorp</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-row__label">Điện thoại</div>
+        <div class="detail-row__value"><a href="tel:0912345678">0912 345 678</a></div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-row__label">Email</div>
+        <div class="detail-row__value"><a href="mailto:hung.nv@techcorp.vn">hung.nv@techcorp.vn</a></div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section__title">Sản phẩm yêu cầu</div>
+      <div class="detail-row">
+        <div class="detail-row__label">Sản phẩm</div>
+        <div class="detail-row__value"><a href="#">Cisco C9300-24T-A</a></div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-row__label">Số lượng</div>
+        <div class="detail-row__value">10 cái</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-row__label">Ghi chú KH</div>
+        <div class="detail-row__value" style="color:rgba(241,245,249,0.7);">"Cần báo giá cho dự án triển khai mạng LAN văn phòng mới. Yêu cầu có license DNA Essentials 3 năm kèm theo."</div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section__title">Trạng thái</div>
+      <div class="status-select">
+        <div class="status-option new active-status">Mới</div>
+        <div class="status-option processing">Đang xử lý</div>
+        <div class="status-option replied">Đã phản hồi</div>
+        <div class="status-option done">Hoàn tất</div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section__title">Ghi chú nội bộ</div>
+      <div class="admin-notes">
+        <textarea placeholder="Thêm ghi chú nội bộ (chỉ admin đọc được)...">Đã gọi điện xác nhận. KH cần bào giá gấp trong 24h. Liên hệ kho Cisco check hàng.</textarea>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section__title">Lịch sử xử lý</div>
+      <div class="timeline">
+        <div class="timeline-item active">
+          <div class="timeline-item__time">01/04/2026 14:30</div>
+          <div class="timeline-item__text">Khách hàng gửi yêu cầu báo giá</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-item__time">01/04/2026 15:00</div>
+          <div class="timeline-item__text">Admin Hà đã xem và gọi điện xác nhận</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="inquiry-drawer__footer">
+    <button class="btn btn-outline btn-sm btn-admin" style="color:var(--admin-text-muted);border-color:var(--admin-border);flex:1;">Gọi điện</button>
+    <button class="btn btn-primary btn-sm btn-admin" style="flex:1;">Gửi email phản hồi</button>
+  </div>
+</div>
+
+<script>
+function openDrawer() {
+  document.getElementById('inquiryDrawer').classList.add('open');
+  document.getElementById('drawerOverlay').classList.add('show');
+}
+function closeDrawer() {
+  document.getElementById('inquiryDrawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('show');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1 @@
+Activate and run the ba-stitch-design-sync skill. Load the skill from .opencode/skills/ba-stitch-design-sync/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

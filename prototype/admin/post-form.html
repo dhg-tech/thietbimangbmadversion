@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soạn thảo Tin Bài | LTM Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .editor-layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; margin-top: 24px; }
+    .editor-card { background: var(--admin-surface); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--admin-text-muted); margin-bottom: 8px; }
+    .form-input { width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px 16px; color: var(--admin-text); font-family: inherit; font-size: 15px; outline: none; }
+    .form-input:focus { border-color: var(--primary); }
+    
+    .tiptap-toolbar { display: flex; gap: 8px; padding: 12px; border: 1px solid rgba(255,255,255,0.1); border-bottom: none; border-radius: 8px 8px 0 0; background: rgba(0,0,0,0.2); flex-wrap: wrap;}
+    .tool-btn { background: transparent; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 6px 10px; cursor: pointer; color: var(--admin-text-muted); }
+    .tool-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+    .tiptap-content { min-height: 400px; padding: 16px; border: 1px solid rgba(255,255,255,0.1); border-radius: 0 0 8px 8px; color: var(--admin-text); line-height: 1.6; }
+    
+    .sidebar-card { background: var(--admin-surface); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .sidebar-card-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--primary-light); padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    
+    .img-upload-box { border: 2px dashed rgba(255,255,255,0.1); border-radius: 8px; padding: 32px 16px; text-align: center; cursor: pointer; color: var(--admin-text-muted); transition: 0.2s; }
+    .img-upload-box:hover { border-color: var(--primary); background: rgba(27,111,168,0.05); }
+  </style>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__logo">
+      <div class="admin-sidebar__logo-text">LTM Admin</div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav__item"><a href="index.html">Dashboard</a></div>
+      <div class="admin-nav__item"><a href="products.html">Sản phẩm</a></div>
+      <div class="admin-nav__item active"><a href="posts.html">Tin bài</a></div>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <a href="posts.html" style="color:var(--admin-text-muted);text-decoration:none;">← Quay lại danh sách</a>
+      </div>
+      <div class="admin-topbar__right">
+        <button class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.1);color:var(--admin-text);padding:8px 16px;border-radius:6px;">Lưu nháp</button>
+        <button class="btn" style="background:var(--primary);color:var(--bg-dark);font-weight:bold;border:none;padding:8px 24px;border-radius:6px;">Xuất bản bài viết</button>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      
+      <div class="editor-layout">
+        <!-- Cột Left: Content -->
+        <div>
+          <div class="editor-card">
+            <div class="form-group">
+              <input type="text" class="form-input" style="font-size:24px;font-weight:700;border:none;padding:0;background:none;border-bottom:1px dashed rgba(255,255,255,0.2);border-radius:0;padding-bottom:8px;" placeholder="Nhập tiêu đề bài viết...">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Permalinks (Slug SEO)</label>
+              <div style="display:flex;align-items:center;background:rgba(0,0,0,0.2);border-radius:6px;padding:8px 12px;border:1px solid rgba(255,255,255,0.1);">
+                <span style="color:var(--admin-text-muted);">ltm.com.vn/tin-bai/</span>
+                <input type="text" value="nhap-tieu-de-bai-viet" style="background:none;border:none;color:var(--primary-light);outline:none;flex:1;">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top:24px;">
+              <label class="form-label">Nội dung bài viết (Tiptap Editor)</label>
+              
+              <div class="tiptap-toolbar">
+                <button class="tool-btn" style="font-weight:bold;">B</button>
+                <button class="tool-btn" style="font-style:italic;">I</button>
+                <button class="tool-btn" style="text-decoration:underline;">U</button>
+                <button class="tool-btn">H2</button>
+                <button class="tool-btn">H3</button>
+                <button class="tool-btn">🔗 Link</button>
+                <button class="tool-btn">🖼️ Ảnh</button>
+                <button class="tool-btn">📦 Chèn SP</button>
+                <button class="tool-btn" style="margin-left:auto;">Code</button>
+              </div>
+              
+              <div class="tiptap-content" contenteditable="true">
+                <h2>Bắt đầu viết nội dung tại đây...</h2>
+                <p>Khung soạn thảo sạch sẽ giúp bạn tập trung tạo nội dung chất lượng.</p>
+                <p>Hỗ trợ kéo thả ảnh trực tiếp vào đây.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="editor-card">
+            <h3 style="font-size:16px;margin-bottom:16px;">Tối ưu SEO On-Page</h3>
+            <div class="form-group">
+              <label class="form-label">Meta Title (50-60 ký tự)</label>
+              <input type="text" class="form-input" placeholder="Tiêu đề hiển thị trên Google...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Meta Description (150-160 ký tự)</label>
+              <textarea class="form-input" rows="3" placeholder="Mô tả tóm tắt xuất hiện dưới kết quả tìm kiếm..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột Right: Settings -->
+        <div>
+          <div class="sidebar-card">
+            <div class="sidebar-card-title">Thiết lập chung</div>
+            
+            <div class="form-group">
+              <label class="form-label">Trạng thái</label>
+              <select class="form-input">
+                <option>Bản nháp</option>
+                <option>Khóa (Riêng tư)</option>
+                <option selected>Lên lịch xuất bản</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Chuyên mục</label>
+              <select class="form-input">
+                <option>Tin công nghệ</option>
+                <option>Giải pháp mạng</option>
+                <option>Khuyến mãi</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Thẻ (Tags)</label>
+              <input type="text" class="form-input" placeholder="Nhập để thêm tag...">
+              <div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap;">
+                <span style="background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:4px;font-size:12px;">Cisco</span>
+                <span style="background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:4px;font-size:12px;">SME</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-card">
+            <div class="sidebar-card-title">Ảnh đại diện (Thumbnail)</div>
+            <div class="img-upload-box">
+              <div style="font-size:24px;margin-bottom:8px;">📸</div>
+              <div style="font-size:14px;">Kéo thả ảnh hoặc click để tải lên</div>
+              <div style="font-size:12px;opacity:0.5;margin-top:8px;">800x450px (Khuyên dùng)</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

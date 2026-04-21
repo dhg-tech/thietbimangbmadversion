@@ -1,0 +1,1 @@
+Activate and run the ba-bpmn-doc-gen skill. Load the skill from .opencode/skills/ba-bpmn-doc-gen/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

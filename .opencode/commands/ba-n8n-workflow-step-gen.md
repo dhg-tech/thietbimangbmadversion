@@ -1,0 +1,1 @@
+Activate and run the ba-n8n-workflow-step-gen skill. Load the skill from .opencode/skills/ba-n8n-workflow-step-gen/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

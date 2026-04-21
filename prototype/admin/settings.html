@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cài đặt website | LTM Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); }
+    .page-header h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .page-header p { color: var(--admin-text-muted); font-size: 14px; }
+
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: var(--space-lg);
+    }
+
+    /* Settings nav */
+    .settings-nav {
+      background: var(--admin-surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: var(--radius-lg);
+      padding: var(--space-sm);
+      align-self: flex-start;
+      position: sticky;
+      top: 80px;
+    }
+    .settings-nav__item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--admin-text-muted);
+      cursor: pointer;
+      transition: all var(--anim-fast);
+      margin-bottom: 2px;
+    }
+    .settings-nav__item:hover { background: var(--admin-hover); color: var(--admin-text); }
+    .settings-nav__item.active {
+      background: rgba(27,111,168,0.15);
+      color: var(--primary-light);
+    }
+    .settings-nav__item span { font-size: 16px; }
+
+    /* Settings panels */
+    .settings-panel {
+      background: var(--admin-surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+    .settings-panel__title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--admin-text);
+      margin-bottom: 4px;
+    }
+    .settings-panel__desc {
+      font-size: 13px;
+      color: var(--admin-text-muted);
+      margin-bottom: var(--space-lg);
+    }
+
+    .settings-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+    .settings-form-grid .full { grid-column: 1 / -1; }
+
+    .admin-form-group { margin-bottom: var(--space-md); }
+    .admin-form-label { display: block; font-size: 13px; font-weight: 600; color: var(--admin-text); margin-bottom: 6px; }
+    .admin-form-hint { font-size: 11px; color: var(--admin-text-muted); margin-top: 4px; }
+    .admin-form-input, .admin-form-textarea, .admin-form-select {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--admin-bg);
+      border: 1px solid var(--admin-border);
+      border-radius: var(--radius-md);
+      color: var(--admin-text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color var(--anim-fast);
+    }
+    .admin-form-input:focus, .admin-form-textarea:focus, .admin-form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27,111,168,0.2);
+    }
+    .admin-form-input::placeholder, .admin-form-textarea::placeholder { color: var(--admin-text-muted); }
+    .admin-form-textarea { min-height: 80px; resize: vertical; }
+
+    /* Logo upload */
+    .logo-upload {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .logo-upload__preview {
+      width: 120px; height: 60px;
+      background: var(--admin-bg);
+      border: 1px solid var(--admin-border);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-light);
+    }
+    .logo-upload__actions {
+      display: flex; flex-direction: column; gap: var(--space-xs);
+    }
+    .logo-upload__btn {
+      padding: 6px 14px;
+      border: 1px solid var(--admin-border);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--admin-text-muted);
+      cursor: pointer;
+      transition: all var(--anim-fast);
+      background: transparent;
+    }
+    .logo-upload__btn:hover { border-color: var(--primary); color: var(--primary-light); }
+    .logo-upload__btn.primary { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* Social link row */
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .social-row__icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .social-row__icon.fb { background: rgba(59,89,152,0.15); }
+    .social-row__icon.yt { background: rgba(255,0,0,0.1); }
+    .social-row__icon.li { background: rgba(0,119,181,0.15); }
+    .social-row__icon.tw { background: rgba(29,155,240,0.1); }
+    .social-row input { flex: 1; }
+
+    /* Tracking code */
+    .code-input {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 13px !important;
+      letter-spacing: 0.5px;
+    }
+
+    .settings-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      margin-top: var(--space-md);
+    }
+
+    /* Save success toast */
+    .toast {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      background: var(--success);
+      color: white;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: var(--space-sm);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      z-index: 1000;
+      animation: slideUp 0.3s ease-out;
+    }
+    .toast.show { display: flex; }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__logo">
+      <div class="admin-sidebar__logo-icon">LTM</div>
+      <div class="admin-sidebar__logo-text">LTM Admin <small>Management Panel</small></div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Main</div>
+        <div class="admin-nav__item"><a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Dashboard</a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Quản lý</div>
+        <div class="admin-nav__item"><a href="products.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Sản phẩm</a></div>
+        <div class="admin-nav__item"><a href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Danh mục</a></div>
+        <div class="admin-nav__item"><a href="brands.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/></svg> Hãng sản xuất</a></div>
+        <div class="admin-nav__item"><a href="banners.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> Banner</a></div>
+        <div class="admin-nav__item"><a href="pages.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> Nội dung</a></div>
+        <div class="admin-nav__item"><a href="promotions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg> Ưu đãi</a></div>
+        <div class="admin-nav__item"><a href="inquiries.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg> Yêu cầu báo giá <span class="admin-nav__badge">5</span></a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Hệ thống</div>
+        <div class="admin-nav__item"><a href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Tài khoản</a></div>
+        <div class="admin-nav__item"><a href="activity-log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg> Nhật ký</a></div>
+        <div class="admin-nav__item active"><a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg> Cài đặt</a></div>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <input type="text" class="admin-topbar__search" placeholder="🔍 Tìm kiếm...">
+      <div class="admin-topbar__right">
+        <button class="admin-topbar__notif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="admin-topbar__notif-badge"></div></button>
+        <div class="admin-topbar__user"><div class="admin-topbar__avatar">A</div><span class="admin-topbar__name">Admin</span></div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div class="page-header">
+        <div>
+          <h1>⚙️ Cài đặt website</h1>
+          <p>Quản lý thông tin công ty, liên hệ, SEO và tracking</p>
+        </div>
+        <button class="btn btn-primary btn-admin" onclick="showToast()">💾 Lưu tất cả</button>
+      </div>
+
+      <div class="settings-layout">
+        <!-- Nav -->
+        <div class="settings-nav">
+          <div class="settings-nav__item active"><span>🏢</span> Công ty</div>
+          <div class="settings-nav__item"><span>📞</span> Liên hệ</div>
+          <div class="settings-nav__item"><span>🌐</span> Mạng xã hội</div>
+          <div class="settings-nav__item"><span>🔍</span> SEO</div>
+          <div class="settings-nav__item"><span>📊</span> Tracking</div>
+        </div>
+
+        <!-- Content -->
+        <div>
+          <!-- Section: Company -->
+          <div class="settings-panel">
+            <div class="settings-panel__title">🏢 Thông tin công ty</div>
+            <div class="settings-panel__desc">Thông tin hiển thị trên website và các trang nội dung</div>
+
+            <div class="admin-form-group">
+              <label class="admin-form-label">Logo website</label>
+              <div class="logo-upload">
+                <div class="logo-upload__preview">LTM</div>
+                <div class="logo-upload__actions">
+                  <button class="logo-upload__btn primary">📁 Thay đổi Logo</button>
+                  <button class="logo-upload__btn">🗑️ Xóa</button>
+                  <div class="admin-form-hint">PNG, SVG — Khuyến nghị 200x60px</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-form-grid">
+              <div class="admin-form-group">
+                <label class="admin-form-label">Tên công ty</label>
+                <input type="text" class="admin-form-input" value="Công ty TNHH TM&DV Liên Thương Mại">
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-form-label">Tên viết tắt</label>
+                <input type="text" class="admin-form-input" value="LTM">
+              </div>
+              <div class="admin-form-group full">
+                <label class="admin-form-label">Slogan</label>
+                <input type="text" class="admin-form-input" value="Chuyên phân phối thiết bị mạng chính hãng — Cisco, Fortinet, HPE Aruba, MikroTik">
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-form-label">Favicon</label>
+                <input type="text" class="admin-form-input" value="/image/favicon.ico">
+                <div class="admin-form-hint">32x32px, .ico hoặc .png</div>
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-form-label">Tên miền</label>
+                <input type="text" class="admin-form-input" value="https://thietbimang.vn" style="color:var(--primary-light);">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Contact -->
+          <div class="settings-panel">
+            <div class="settings-panel__title">📞 Thông tin liên hệ</div>
+            <div class="settings-panel__desc">Hotline, email và địa chỉ văn phòng</div>
+
+            <div class="settings-form-grid">
+              <div class="admin-form-group">
+                <label class="admin-form-label">Hotline Hà Nội</label>
+                <input type="text" class="admin-form-input" value="0912 345 678">
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-form-label">Hotline TP.HCM</label>
+                <input type="text" class="admin-form-input" value="0987 654 321">
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-form-label">Email liên hệ</label>
+                <input type="email" class="admin-form-input" value="info@thietbimang.vn">
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-form-label">Email hỗ trợ</label>
+                <input type="email" class="admin-form-input" value="support@thietbimang.vn">
+              </div>
+              <div class="admin-form-group full">
+                <label class="admin-form-label">Địa chỉ văn phòng Hà Nội</label>
+                <input type="text" class="admin-form-input" value="Tầng 5, Tòa nhà ABC, 123 Cầu Giấy, Hà Nội">
+              </div>
+              <div class="admin-form-group full">
+                <label class="admin-form-label">Địa chỉ văn phòng TP.HCM</label>
+                <input type="text" class="admin-form-input" value="Tầng 3, Tòa nhà XYZ, 456 Nguyễn Huệ, Quận 1, TP.HCM">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Social -->
+          <div class="settings-panel">
+            <div class="settings-panel__title">🌐 Mạng xã hội</div>
+            <div class="settings-panel__desc">Link tới các trang mạng xã hội của công ty</div>
+
+            <div class="social-row">
+              <div class="social-row__icon fb">📘</div>
+              <input type="url" class="admin-form-input" value="https://facebook.com/thietbimang.vn" placeholder="Facebook URL">
+            </div>
+            <div class="social-row">
+              <div class="social-row__icon yt">▶️</div>
+              <input type="url" class="admin-form-input" value="https://youtube.com/@thietbimang" placeholder="YouTube URL">
+            </div>
+            <div class="social-row">
+              <div class="social-row__icon li">🔗</div>
+              <input type="url" class="admin-form-input" value="" placeholder="LinkedIn URL (tùy chọn)">
+            </div>
+            <div class="social-row">
+              <div class="social-row__icon tw">🐦</div>
+              <input type="url" class="admin-form-input" value="" placeholder="Twitter / X URL (tùy chọn)">
+            </div>
+          </div>
+
+          <!-- Section: SEO -->
+          <div class="settings-panel">
+            <div class="settings-panel__title">🔍 SEO mặc định</div>
+            <div class="settings-panel__desc">Thông tin SEO mặc định cho các trang không có cài đặt riêng</div>
+
+            <div class="admin-form-group">
+              <label class="admin-form-label">Title Tag mặc định</label>
+              <input type="text" class="admin-form-input" value="Thiết Bị Mạng Chính Hãng — Cisco, Fortinet, HPE Aruba | LTM">
+              <div class="admin-form-hint">50-60 ký tự khuyến nghị</div>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Meta Description mặc định</label>
+              <textarea class="admin-form-input admin-form-textarea" rows="3">Phân phối thiết bị mạng chính hãng Cisco, Fortinet, HPE Aruba, MikroTik. Giá tốt nhất, bảo hành toàn diện, giao hàng toàn quốc. Hotline: 0912 345 678</textarea>
+              <div class="admin-form-hint">150-160 ký tự khuyến nghị</div>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">OG Image mặc định</label>
+              <input type="text" class="admin-form-input" value="/image/og-default.jpg">
+              <div class="admin-form-hint">1200x630px — Hiển thị khi chia sẻ trên Facebook/LinkedIn</div>
+            </div>
+          </div>
+
+          <!-- Section: Tracking -->
+          <div class="settings-panel">
+            <div class="settings-panel__title">📊 Tracking & Analytics</div>
+            <div class="settings-panel__desc">Mã theo dõi và phân tích</div>
+
+            <div class="settings-form-grid">
+              <div class="admin-form-group">
+                <label class="admin-form-label">Facebook Pixel ID</label>
+                <input type="text" class="admin-form-input code-input" value="123456789012345" placeholder="VD: 123456789012345">
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-form-label">Google Analytics ID</label>
+                <input type="text" class="admin-form-input code-input" value="G-XXXXXXXXXX" placeholder="VD: G-XXXXXXXXXX">
+              </div>
+              <div class="admin-form-group full">
+                <label class="admin-form-label">Custom Head Script (tùy chọn)</label>
+                <textarea class="admin-form-input admin-form-textarea code-input" rows="4" placeholder="<!-- Paste tracking code here -->"></textarea>
+                <div class="admin-form-hint">⚠️ Cẩn thận: Code sai có thể làm hỏng giao diện</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-footer">
+            <button class="btn btn-outline btn-sm btn-admin" style="color:var(--admin-text-muted);border-color:var(--admin-border);">Hủy thay đổi</button>
+            <button class="btn btn-primary btn-admin" onclick="showToast()">💾 Lưu tất cả cài đặt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✅ Đã lưu cài đặt thành công!</div>
+
+<script>
+function showToast() {
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1 @@
+Activate and run the meeting_summarizer skill. Load the skill from .opencode/skills/meeting_summarizer/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

@@ -1,0 +1,1 @@
+Activate and run the ba-product-overview-gen skill. Load the skill from .opencode/skills/ba-product-overview-gen/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

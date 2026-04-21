@@ -1,0 +1,1 @@
+Activate and run the ba-elicitation-review skill. Load the skill from .opencode/skills/ba-elicitation-review/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

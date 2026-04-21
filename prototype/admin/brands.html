@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hãng sản xuất | LTM Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .brand-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+    .brand-card { background: var(--admin-surface); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; text-align: center; position: relative; }
+    .brand-logo { width: 80px; height: 80px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-weight: 800; color: var(--primary-dark); font-size: 20px; }
+    .brand-name { font-size: 16px; font-weight: 700; color: var(--admin-text); margin-bottom: 4px; }
+    .brand-count { font-size: 13px; color: var(--admin-text-muted); margin-bottom: 16px; }
+    .brand-actions { display: flex; gap: 8px; justify-content: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 16px; }
+    .brand-action-btn { background: transparent; border: none; font-size: 14px; cursor: pointer; color: var(--admin-text-muted); transition: 0.2s; }
+    .brand-action-btn:hover { color: var(--admin-text); transform: scale(1.1); }
+  </style>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__logo">
+      <div class="admin-sidebar__logo-icon">LTM</div>
+      <div class="admin-sidebar__logo-text">LTM Admin <small>Management Panel</small></div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Main</div>
+        <div class="admin-nav__item"><a href="index.html">Dashboard</a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Quản lý</div>
+        <div class="admin-nav__item"><a href="products.html">Sản phẩm</a></div>
+        <div class="admin-nav__item"><a href="categories.html">Danh mục</a></div>
+        <div class="admin-nav__item active"><a href="#">Hãng sản xuất</a></div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <input type="text" class="admin-topbar__search" placeholder="🔍 Tìm kiếm hãng...">
+      <div class="admin-topbar__right">
+        <div class="admin-topbar__user">
+          <div class="admin-topbar__avatar">A</div>
+          <span class="admin-topbar__name">Admin</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+        <div>
+          <h1 style="font-size:24px;font-weight:800;margin-bottom:4px;">Danh sách hãng sản xuất</h1>
+          <p style="color:var(--admin-text-muted);font-size:14px;">Quản lý các thương hiệu đang phân phối</p>
+        </div>
+        <button class="btn btn-primary" style="border-radius:8px;padding:10px 20px;font-weight:600;font-size:14px;background:var(--primary);color:white;border:none;">+ Thêm hãng mới</button>
+      </div>
+
+      <div class="brand-grid">
+        <div class="brand-card">
+          <div class="brand-logo">CISCO</div>
+          <div class="brand-name">Cisco Systems</div>
+          <div class="brand-count">4,500 sản phẩm</div>
+          <div class="brand-actions">
+            <button class="brand-action-btn" title="Chỉnh sửa">✏️</button>
+            <button class="brand-action-btn" title="Cài đặt SEO">🔍</button>
+            <button class="brand-action-btn" title="Xóa" style="color:var(--error);">🗑️</button>
+          </div>
+        </div>
+
+        <div class="brand-card">
+          <div class="brand-logo" style="color:#008B8B;">FORTINET</div>
+          <div class="brand-name">Fortinet</div>
+          <div class="brand-count">1,200 sản phẩm</div>
+          <div class="brand-actions">
+            <button class="brand-action-btn" title="Chỉnh sửa">✏️</button>
+            <button class="brand-action-btn" title="Cài đặt SEO">🔍</button>
+            <button class="brand-action-btn" title="Xóa" style="color:var(--error);">🗑️</button>
+          </div>
+        </div>
+
+        <div class="brand-card">
+          <div class="brand-logo" style="color:#FF6600;">ARUBA</div>
+          <div class="brand-name">HPE Aruba</div>
+          <div class="brand-count">850 sản phẩm</div>
+          <div class="brand-actions">
+            <button class="brand-action-btn" title="Chỉnh sửa">✏️</button>
+            <button class="brand-action-btn" title="Cài đặt SEO">🔍</button>
+            <button class="brand-action-btn" title="Xóa" style="color:var(--error);">🗑️</button>
+          </div>
+        </div>
+
+        <div class="brand-card">
+          <div class="brand-logo" style="color:#111;">MIKROTIK</div>
+          <div class="brand-name">MikroTik</div>
+          <div class="brand-count">420 sản phẩm</div>
+          <div class="brand-actions">
+            <button class="brand-action-btn" title="Chỉnh sửa">✏️</button>
+            <button class="brand-action-btn" title="Cài đặt SEO">🔍</button>
+            <button class="brand-action-btn" title="Xóa" style="color:var(--error);">🗑️</button>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thêm sản phẩm mới | LTM Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .form-tabs { display:flex; gap:0; border-bottom:2px solid rgba(255,255,255,0.05); margin-bottom:24px; }
+    .form-tab { padding:12px 24px; font-size:14px; font-weight:600; color:var(--admin-text-muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; transition:0.2s; }
+    .form-tab.active, .form-tab:hover { color:var(--primary-light); border-bottom-color:var(--primary-light); }
+    .admin-form-card { background:var(--admin-surface); border:1px solid rgba(255,255,255,0.05); border-radius:12px; padding:24px; margin-bottom:16px; }
+    .admin-form-title { font-size:16px; font-weight:700; margin-bottom:20px; color:var(--admin-text); display:flex; align-items:center; gap:8px; }
+    .admin-form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+    .admin-form-row.full { grid-template-columns:1fr; }
+    .admin-form-group { margin-bottom:0; }
+    .admin-form-label { display:block; font-size:12px; font-weight:600; color:var(--admin-text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px; }
+    .admin-form-label .required { color:var(--error); }
+    .admin-form-input, .admin-form-select, .admin-form-textarea {
+      width:100%; padding:10px 14px; background:var(--admin-bg); border:1px solid var(--admin-border);
+      border-radius:8px; color:var(--admin-text); font-size:14px; outline:none; transition:border-color 0.2s;
+    }
+    .admin-form-input:focus, .admin-form-select:focus, .admin-form-textarea:focus { border-color:var(--primary-light); box-shadow:0 0 0 3px rgba(27,111,168,0.15); }
+    .admin-form-textarea { min-height:120px; resize:vertical; }
+    .admin-form-hint { font-size:11px; color:var(--admin-text-muted); margin-top:4px; }
+    .spec-row { display:flex; gap:8px; margin-bottom:8px; align-items:center; }
+    .spec-row input { flex:1; }
+    .spec-remove { width:32px; height:32px; border-radius:6px; display:flex; align-items:center; justify-content:center; color:var(--error); cursor:pointer; font-size:18px; }
+    .spec-remove:hover { background:rgba(211,47,47,0.15); }
+    .spec-add { display:inline-flex; align-items:center; gap:6px; color:var(--primary-light); font-size:13px; font-weight:600; cursor:pointer; padding:8px 0; }
+    .image-upload-area { border:2px dashed var(--admin-border); border-radius:12px; padding:40px; text-align:center; cursor:pointer; transition:0.3s; }
+    .image-upload-area:hover { border-color:var(--primary-light); background:rgba(27,111,168,0.05); }
+    .image-upload-icon { font-size:48px; margin-bottom:12px; }
+    .image-upload-text { font-size:14px; color:var(--admin-text-muted); }
+    .image-upload-text strong { color:var(--primary-light); }
+    .image-previews { display:flex; gap:12px; margin-top:16px; flex-wrap:wrap; }
+    .image-preview { width:100px; height:100px; background:var(--admin-hover); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--admin-text-muted); position:relative; border:2px solid transparent; }
+    .image-preview.main { border-color:var(--primary-light); }
+    .image-preview .badge { position:absolute; top:-6px; left:50%; transform:translateX(-50%); background:var(--primary); color:white; font-size:9px; padding:1px 8px; border-radius:10px; white-space:nowrap; }
+    .form-actions { display:flex; gap:12px; justify-content:flex-end; padding-top:24px; border-top:1px solid rgba(255,255,255,0.05); }
+    .btn-admin-primary { background:var(--primary); color:white; padding:10px 24px; border-radius:8px; font-weight:600; font-size:14px; cursor:pointer; border:none; transition:0.2s; }
+    .btn-admin-primary:hover { background:var(--primary-dark); }
+    .btn-admin-secondary { background:transparent; color:var(--admin-text-muted); padding:10px 24px; border-radius:8px; font-weight:600; font-size:14px; cursor:pointer; border:1px solid var(--admin-border); transition:0.2s; }
+    .btn-admin-secondary:hover { background:var(--admin-hover); color:var(--admin-text); }
+    .rich-editor-placeholder { background:var(--admin-bg); border:1px solid var(--admin-border); border-radius:8px; min-height:200px; }
+    .rich-toolbar { display:flex; gap:4px; padding:8px 12px; border-bottom:1px solid var(--admin-border); flex-wrap:wrap; }
+    .rich-btn { width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:4px; color:var(--admin-text-muted); font-size:13px; font-weight:700; cursor:pointer; }
+    .rich-btn:hover { background:var(--admin-hover); color:var(--admin-text); }
+    .rich-body { padding:16px; color:var(--admin-text-muted); font-size:14px; min-height:160px; }
+  </style>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <!-- SIDEBAR (reuse from dashboard) -->
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__logo">
+      <div class="admin-sidebar__logo-icon">LTM</div>
+      <div class="admin-sidebar__logo-text">LTM Admin <small>Management Panel</small></div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Main</div>
+        <div class="admin-nav__item"><a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Dashboard</a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Quản lý</div>
+        <div class="admin-nav__item active"><a href="products.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Sản phẩm</a></div>
+        <div class="admin-nav__item"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Danh mục</a></div>
+        <div class="admin-nav__item"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Hãng sản xuất</a></div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <a href="products.html" style="color:var(--admin-text-muted);display:flex;align-items:center;gap:4px;font-size:13px;">← Quay lại DS sản phẩm</a>
+      </div>
+      <div class="admin-topbar__right">
+        <div class="admin-topbar__user">
+          <div class="admin-topbar__avatar">A</div>
+          <span class="admin-topbar__name">Admin</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+        <div>
+          <h1 style="font-size:24px;font-weight:800;margin-bottom:4px;">Thêm sản phẩm mới</h1>
+          <p style="color:var(--admin-text-muted);font-size:14px;">Nhập thông tin sản phẩm vào hệ thống</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-admin-secondary">Lưu nháp</button>
+          <button class="btn-admin-primary">Xuất bản sản phẩm</button>
+        </div>
+      </div>
+
+      <!-- FORM TABS -->
+      <div class="form-tabs">
+        <div class="form-tab active">📋 Thông tin cơ bản</div>
+        <div class="form-tab">📝 Mô tả</div>
+        <div class="form-tab">⚙️ Thông số kỹ thuật</div>
+        <div class="form-tab">🖼️ Hình ảnh</div>
+        <div class="form-tab">🔍 SEO</div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:2fr 1fr; gap:24px;">
+        <!-- LEFT: Main form -->
+        <div>
+          <!-- Basic Info -->
+          <div class="admin-form-card">
+            <div class="admin-form-title">📋 Thông tin cơ bản</div>
+            <div class="admin-form-row full">
+              <div class="admin-form-group">
+                <label class="admin-form-label">Tên sản phẩm <span class="required">*</span></label>
+                <input type="text" class="admin-form-input" placeholder="Ví dụ: Cisco CBS350-24T-4G Managed Switch" value="Cisco CBS350-24T-4G Managed Switch">
+              </div>
+            </div>
+            <div class="admin-form-row">
+              <div class="admin-form-group">
+                <label class="admin-form-label">SKU / Part Number <span class="required">*</span></label>
+                <input type="text" class="admin-form-input" placeholder="CBS350-24T-4G-EU" value="CBS350-24T-4G-EU">
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-form-label">Slug (URL)</label>
+                <input type="text" class="admin-form-input" placeholder="Tự sinh từ tên SP" value="cisco-cbs350-24t-4g" style="color:var(--admin-text-muted);">
+                <div class="admin-form-hint">ltm.com.vn/cisco-cbs350-24t-4g</div>
+              </div>
+            </div>
+            <div class="admin-form-row full">
+              <div class="admin-form-group">
+                <label class="admin-form-label">Mô tả ngắn</label>
+                <textarea class="admin-form-textarea" rows="3" placeholder="Mô tả ngắn gọn về sản phẩm...">Switch quản lý Cisco CBS350 với 24 cổng Gigabit Ethernet và 4 cổng SFP uplink, hỗ trợ Layer 2/3, phù hợp cho doanh nghiệp vừa và nhỏ.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="admin-form-card">
+            <div class="admin-form-title">📝 Mô tả chi tiết</div>
+            <div class="rich-editor-placeholder">
+              <div class="rich-toolbar">
+                <div class="rich-btn">B</div>
+                <div class="rich-btn" style="font-style:italic;">I</div>
+                <div class="rich-btn" style="text-decoration:underline;">U</div>
+                <div class="rich-btn">H1</div>
+                <div class="rich-btn">H2</div>
+                <div class="rich-btn">≡</div>
+                <div class="rich-btn">🔗</div>
+                <div class="rich-btn">🖼️</div>
+                <div class="rich-btn">📊</div>
+              </div>
+              <div class="rich-body">
+                <p style="color:var(--admin-text);font-weight:600;margin-bottom:8px;">Cisco CBS350 Series — Business Managed Switches</p>
+                <p>Cisco CBS350 là dòng switch quản lý thế hệ mới dành cho doanh nghiệp vừa và nhỏ (SMB), thay thế cho dòng SG350 trước đó...</p>
+                <br>
+                <p style="color:var(--admin-text);">Nhập nội dung ở đây... (Rich Text Editor)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Specs -->
+          <div class="admin-form-card">
+            <div class="admin-form-title">⚙️ Thông số kỹ thuật</div>
+            <div class="spec-row">
+              <input class="admin-form-input" placeholder="Tên thông số" value="Số cổng" style="flex:1;">
+              <input class="admin-form-input" placeholder="Giá trị" value="24 x 10/100/1000 + 4 x SFP" style="flex:1.5;">
+              <div class="spec-remove">×</div>
+            </div>
+            <div class="spec-row">
+              <input class="admin-form-input" placeholder="Tên thông số" value="Switching Capacity" style="flex:1;">
+              <input class="admin-form-input" placeholder="Giá trị" value="56 Gbps" style="flex:1.5;">
+              <div class="spec-remove">×</div>
+            </div>
+            <div class="spec-row">
+              <input class="admin-form-input" placeholder="Tên thông số" value="Forwarding Rate" style="flex:1;">
+              <input class="admin-form-input" placeholder="Giá trị" value="41.67 Mpps" style="flex:1.5;">
+              <div class="spec-remove">×</div>
+            </div>
+            <div class="spec-row">
+              <input class="admin-form-input" placeholder="Tên thông số" value="VLANs" style="flex:1;">
+              <input class="admin-form-input" placeholder="Giá trị" value="4096" style="flex:1.5;">
+              <div class="spec-remove">×</div>
+            </div>
+            <div class="spec-row">
+              <input class="admin-form-input" placeholder="Tên thông số" value="PoE Budget" style="flex:1;">
+              <input class="admin-form-input" placeholder="Giá trị" value="N/A (Non-PoE model)" style="flex:1.5;">
+              <div class="spec-remove">×</div>
+            </div>
+            <div class="spec-add">+ Thêm thông số</div>
+          </div>
+
+          <!-- Images -->
+          <div class="admin-form-card">
+            <div class="admin-form-title">🖼️ Hình ảnh sản phẩm</div>
+            <div class="image-upload-area">
+              <div class="image-upload-icon">📁</div>
+              <div class="image-upload-text">Kéo thả ảnh vào đây hoặc <strong>click để chọn file</strong></div>
+              <div style="font-size:12px;color:var(--admin-text-muted);margin-top:8px;">JPG, PNG, WebP — Tối đa 5MB / ảnh</div>
+            </div>
+            <div class="image-previews">
+              <div class="image-preview main"><span class="badge">Ảnh chính</span>📷 1</div>
+              <div class="image-preview">📷 2</div>
+              <div class="image-preview">📷 3</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Sidebar -->
+        <div>
+          <!-- Status -->
+          <div class="admin-form-card">
+            <div class="admin-form-title">📊 Trạng thái</div>
+            <div class="admin-form-group" style="margin-bottom:16px;">
+              <label class="admin-form-label">Trạng thái xuất bản</label>
+              <select class="admin-form-select">
+                <option>🟢 Đang bán (Active)</option>
+                <option>🟡 Nháp (Draft)</option>
+                <option>🔴 Lưu trữ (Archived)</option>
+              </select>
+            </div>
+            <div class="admin-form-group" style="margin-bottom:16px;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--admin-text-muted);">
+                <input type="checkbox" style="accent-color:var(--primary-light);width:16px;height:16px;"> Nổi bật trên trang chủ
+              </label>
+            </div>
+          </div>
+
+          <!-- Category & Brand -->
+          <div class="admin-form-card">
+            <div class="admin-form-title">📂 Phân loại</div>
+            <div class="admin-form-group" style="margin-bottom:16px;">
+              <label class="admin-form-label">Danh mục <span class="required">*</span></label>
+              <select class="admin-form-select">
+                <option>Switch Doanh Nghiệp</option>
+                <option>├── Switch Cisco</option>
+                <option>├── Switch HPE Aruba</option>
+                <option>├── Switch MikroTik</option>
+                <option>Wifi - Access Point</option>
+                <option>Firewall</option>
+                <option>Router</option>
+              </select>
+            </div>
+            <div class="admin-form-group" style="margin-bottom:16px;">
+              <label class="admin-form-label">Hãng sản xuất <span class="required">*</span></label>
+              <select class="admin-form-select">
+                <option selected>Cisco</option>
+                <option>HPE Aruba</option>
+                <option>Fortinet</option>
+                <option>MikroTik</option>
+                <option>Juniper</option>
+              </select>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Tags</label>
+              <input type="text" class="admin-form-input" placeholder="VD: 24-port, GbE, SMB" value="24-port, GbE, Layer-3, SMB">
+            </div>
+          </div>
+
+          <!-- SEO -->
+          <div class="admin-form-card">
+            <div class="admin-form-title">🔍 SEO</div>
+            <div class="admin-form-group" style="margin-bottom:16px;">
+              <label class="admin-form-label">Meta Title</label>
+              <input type="text" class="admin-form-input" placeholder="Tự sinh từ tên SP" value="Cisco CBS350-24T-4G | Switch Quản Lý 24 Cổng GbE">
+              <div class="admin-form-hint">52/60 ký tự</div>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Meta Description</label>
+              <textarea class="admin-form-textarea" rows="3" style="min-height:80px;" placeholder="Mô tả SEO...">Mua Cisco CBS350-24T-4G Switch chính hãng. 24 cổng GbE, 4 SFP uplink, Layer 2/3 managed. Giá tốt, bảo hành chính hãng.</textarea>
+              <div class="admin-form-hint">128/160 ký tự</div>
+            </div>
+            <!-- SEO Preview -->
+            <div style="margin-top:16px;padding:16px;border:1px solid var(--admin-border);border-radius:8px;background:var(--admin-bg);">
+              <div style="font-size:11px;color:var(--success);margin-bottom:4px;">ltm.com.vn › cisco-cbs350-24t-4g</div>
+              <div style="font-size:16px;color:#4FC3F7;font-weight:500;margin-bottom:4px;">Cisco CBS350-24T-4G | Switch Quản Lý 24 Cổng GbE</div>
+              <div style="font-size:12px;color:var(--admin-text-muted);line-height:1.5;">Mua Cisco CBS350-24T-4G Switch chính hãng. 24 cổng GbE, 4 SFP uplink...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Actions -->
+      <div class="form-actions" style="margin-top:24px;">
+        <button class="btn-admin-secondary">Hủy</button>
+        <button class="btn-admin-secondary">Lưu nháp</button>
+        <button class="btn-admin-primary">✅ Xuất bản sản phẩm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

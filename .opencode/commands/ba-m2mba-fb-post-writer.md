@@ -1,0 +1,1 @@
+Activate and run the ba-m2mba-fb-post-writer skill. Load the skill from .opencode/skills/ba-m2mba-fb-post-writer/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

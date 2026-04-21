@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập | LTM Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .login-page { min-height:100vh; display:flex; align-items:center; justify-content:center; background:#0f172a; position:relative; overflow:hidden; }
+    .login-page::before { content:''; position:absolute; width:600px; height:600px; background:radial-gradient(circle, rgba(27,111,168,0.15) 0%, transparent 70%); top:-200px; right:-100px; border-radius:50%; }
+    .login-page::after { content:''; position:absolute; width:400px; height:400px; background:radial-gradient(circle, rgba(79,195,247,0.1) 0%, transparent 70%); bottom:-100px; left:-50px; border-radius:50%; }
+    .login-card { background:#1e293b; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:48px; width:100%; max-width:420px; position:relative; z-index:2; box-shadow:0 25px 50px rgba(0,0,0,0.5); }
+    .login-logo { text-align:center; margin-bottom:32px; }
+    .login-logo-icon { width:56px; height:56px; background:linear-gradient(135deg,#14508C,#1B6FA8,#4FC3F7); border-radius:12px; display:inline-flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:18px; margin-bottom:12px; }
+    .login-logo h1 { font-size:22px; font-weight:700; color:#f1f5f9; }
+    .login-logo p { font-size:13px; color:#94a3b8; margin-top:4px; }
+    .login-field { margin-bottom:20px; }
+    .login-label { display:block; font-size:13px; font-weight:600; color:#94a3b8; margin-bottom:6px; }
+    .login-input { width:100%; padding:12px 16px; background:#0f172a; border:1px solid #334155; border-radius:8px; color:#f1f5f9; font-size:14px; outline:none; transition:border-color 0.2s; }
+    .login-input:focus { border-color:#1B6FA8; box-shadow:0 0 0 3px rgba(27,111,168,0.2); }
+    .login-input::placeholder { color:#475569; }
+    .login-remember { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; font-size:13px; }
+    .login-remember label { display:flex; align-items:center; gap:8px; color:#94a3b8; cursor:pointer; }
+    .login-remember input[type=checkbox] { accent-color:#1B6FA8; width:16px; height:16px; }
+    .login-remember a { color:#4FC3F7; font-size:13px; }
+    .login-btn { width:100%; padding:14px; background:linear-gradient(135deg,#14508C,#1B6FA8); color:white; border:none; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; transition:0.3s; }
+    .login-btn:hover { background:linear-gradient(135deg,#1B6FA8,#4FC3F7); box-shadow:0 8px 20px rgba(27,111,168,0.4); }
+    .login-footer { text-align:center; margin-top:24px; font-size:12px; color:#475569; }
+    .login-error { background:rgba(211,47,47,0.1); border:1px solid rgba(211,47,47,0.3); color:#ef5350; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:20px; display:none; }
+  </style>
+</head>
+<body>
+
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-icon">LTM</div>
+        <h1>LTM Admin Panel</h1>
+        <p>Đăng nhập để quản trị hệ thống</p>
+      </div>
+      
+      <!-- Error message (hidden by default, shown on wrong creds) -->
+      <div class="login-error" id="loginError">
+        ⚠️ Email hoặc mật khẩu không đúng. Vui lòng thử lại.
+      </div>
+
+      <form onsubmit="return false;">
+        <div class="login-field">
+          <label class="login-label">Email</label>
+          <input type="email" class="login-input" placeholder="admin@thietbimang.vn" value="admin@thietbimang.vn">
+        </div>
+        <div class="login-field">
+          <label class="login-label">Mật khẩu</label>
+          <input type="password" class="login-input" placeholder="••••••••" value="admin123">
+        </div>
+        <div class="login-remember">
+          <label><input type="checkbox" checked> Nhớ đăng nhập</label>
+          <a href="#">Quên mật khẩu?</a>
+        </div>
+        <button type="submit" class="login-btn" onclick="window.location.href='index.html'">Đăng nhập →</button>
+      </form>
+      
+      <div class="login-footer">
+        © 2026 LTM Co., Ltd — Management Portal v1.0
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

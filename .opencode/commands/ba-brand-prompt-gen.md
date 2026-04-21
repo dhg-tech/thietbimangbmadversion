@@ -1,0 +1,1 @@
+Activate and run the ba-brand-prompt-gen skill. Load the skill from .opencode/skills/ba-brand-prompt-gen/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

@@ -1,0 +1,1 @@
+Activate and run the ba-brand-info-extract skill. Load the skill from .opencode/skills/ba-brand-info-extract/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

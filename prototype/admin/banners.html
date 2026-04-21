@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Banner | LTM Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .banner-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+    }
+    .banner-item {
+      background: var(--admin-surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: all var(--anim-normal);
+      position: relative;
+    }
+    .banner-item:hover {
+      border-color: rgba(255,255,255,0.12);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .banner-item__img {
+      aspect-ratio: 3/1;
+      background: linear-gradient(135deg, var(--admin-hover) 0%, var(--admin-bg) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--admin-text-muted);
+      font-size: 13px;
+      position: relative;
+      overflow: hidden;
+    }
+    .banner-item__img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.5));
+    }
+    .banner-item__overlay {
+      position: absolute;
+      top: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      gap: var(--space-xs);
+      z-index: 2;
+    }
+    .banner-item__overlay-btn {
+      width: 32px; height: 32px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.8);
+      transition: all var(--anim-fast);
+      cursor: pointer;
+    }
+    .banner-item__overlay-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+    .banner-item__overlay-btn.delete:hover {
+      background: var(--error);
+    }
+    .banner-item__overlay-btn svg {
+      width: 16px; height: 16px;
+    }
+    .banner-item__order {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      z-index: 2;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      width: 28px; height: 28px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      cursor: grab;
+    }
+    .banner-item__info {
+      padding: var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .banner-item__meta {}
+    .banner-item__title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--admin-text);
+      margin-bottom: 4px;
+    }
+    .banner-item__link {
+      font-size: 12px;
+      color: var(--admin-text-muted);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .banner-item__link svg { width: 12px; height: 12px; }
+    .toggle-switch {
+      width: 44px; height: 24px;
+      background: var(--admin-hover);
+      border-radius: var(--radius-full);
+      position: relative;
+      cursor: pointer;
+      transition: background var(--anim-fast);
+    }
+    .toggle-switch.active {
+      background: var(--success);
+    }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      background: white;
+      border-radius: 50%;
+      top: 3px; left: 3px;
+      transition: transform var(--anim-fast);
+    }
+    .toggle-switch.active::after {
+      transform: translateX(20px);
+    }
+
+    /* Empty slot */
+    .banner-add-slot {
+      border: 2px dashed var(--admin-border);
+      border-radius: var(--radius-lg);
+      aspect-ratio: 3/1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      color: var(--admin-text-muted);
+      cursor: pointer;
+      transition: all var(--anim-fast);
+    }
+    .banner-add-slot:hover {
+      border-color: var(--primary);
+      color: var(--primary-light);
+      background: rgba(27,111,168,0.05);
+    }
+    .banner-add-slot svg { width: 32px; height: 32px; }
+    .banner-add-slot span { font-size: 13px; font-weight: 500; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--admin-surface);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      width: 560px;
+      max-width: 90vw;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+    .modal__header {
+      padding: var(--space-lg);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal__title { font-size: 18px; font-weight: 700; }
+    .modal__close {
+      color: var(--admin-text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      transition: all var(--anim-fast);
+    }
+    .modal__close:hover { background: var(--admin-hover); color: var(--admin-text); }
+    .modal__close svg { width: 20px; height: 20px; }
+    .modal__body { padding: var(--space-lg); }
+    .modal__footer {
+      padding: var(--space-md) var(--space-lg);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      display: flex; justify-content: flex-end; gap: var(--space-sm);
+    }
+
+    .admin-form-group { margin-bottom: var(--space-md); }
+    .admin-form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--admin-text);
+      margin-bottom: 6px;
+    }
+    .admin-form-input {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--admin-bg);
+      border: 1px solid var(--admin-border);
+      border-radius: var(--radius-md);
+      color: var(--admin-text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color var(--anim-fast);
+    }
+    .admin-form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27,111,168,0.2);
+    }
+    .admin-form-input::placeholder { color: var(--admin-text-muted); }
+
+    .upload-zone {
+      border: 2px dashed var(--admin-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-xl);
+      text-align: center;
+      color: var(--admin-text-muted);
+      cursor: pointer;
+      transition: all var(--anim-fast);
+    }
+    .upload-zone:hover {
+      border-color: var(--primary);
+      background: rgba(27,111,168,0.05);
+    }
+    .upload-zone svg { width: 32px; height: 32px; margin: 0 auto var(--space-sm); display: block; }
+    .upload-zone p { font-size: 13px; }
+    .upload-zone small { font-size: 11px; color: var(--admin-text-muted); }
+
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-lg);
+    }
+    .page-header h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .page-header p { color: var(--admin-text-muted); font-size: 14px; }
+
+    /* Gradient banner previews */
+    .banner-preview-1 { background: linear-gradient(135deg, #14508C 0%, #1B6FA8 50%, #4FC3F7 100%) !important; }
+    .banner-preview-2 { background: linear-gradient(135deg, #FF6F00 0%, #FF9800 50%, #FFE082 100%) !important; }
+    .banner-preview-3 { background: linear-gradient(135deg, #2E7D32 0%, #43A047 50%, #A5D6A7 100%) !important; }
+    .banner-preview-4 { background: linear-gradient(135deg, #6A1B9A 0%, #AB47BC 50%, #CE93D8 100%) !important; }
+
+    .banner-content-preview {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      color: white;
+    }
+    .banner-content-preview h3 {
+      font-size: 16px;
+      font-weight: 700;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      margin-bottom: 4px;
+    }
+    .banner-content-preview p {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__logo">
+      <div class="admin-sidebar__logo-icon">LTM</div>
+      <div class="admin-sidebar__logo-text">LTM Admin <small>Management Panel</small></div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Main</div>
+        <div class="admin-nav__item">
+          <a href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            Dashboard
+          </a>
+        </div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Quản lý</div>
+        <div class="admin-nav__item"><a href="products.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Sản phẩm</a></div>
+        <div class="admin-nav__item"><a href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Danh mục</a></div>
+        <div class="admin-nav__item"><a href="brands.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Hãng sản xuất</a></div>
+        <div class="admin-nav__item active"><a href="banners.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Banner</a></div>
+        <div class="admin-nav__item"><a href="pages.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg> Nội dung</a></div>
+        <div class="admin-nav__item"><a href="promotions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg> Ưu đãi</a></div>
+        <div class="admin-nav__item"><a href="inquiries.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg> Yêu cầu báo giá <span class="admin-nav__badge">5</span></a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Hệ thống</div>
+        <div class="admin-nav__item"><a href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg> Tài khoản</a></div>
+        <div class="admin-nav__item"><a href="activity-log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg> Nhật ký</a></div>
+        <div class="admin-nav__item"><a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Cài đặt</a></div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <input type="text" class="admin-topbar__search" placeholder="🔍 Tìm kiếm...">
+      <div class="admin-topbar__right">
+        <button class="admin-topbar__notif">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <div class="admin-topbar__notif-badge"></div>
+        </button>
+        <div class="admin-topbar__user">
+          <div class="admin-topbar__avatar">A</div>
+          <span class="admin-topbar__name">Admin</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div class="page-header">
+        <div>
+          <h1>🖼️ Quản lý Banner</h1>
+          <p>Kéo thả để sắp xếp thứ tự hiển thị trên trang chủ</p>
+        </div>
+        <button class="btn btn-primary btn-admin" onclick="document.getElementById('bannerModal').classList.add('show')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M12 5v14M5 12h14"/></svg>
+          Thêm Banner
+        </button>
+      </div>
+
+      <div class="banner-grid">
+        <!-- Banner 1 -->
+        <div class="banner-item">
+          <div class="banner-item__img banner-preview-1">
+            <div class="banner-item__order">1</div>
+            <div class="banner-item__overlay">
+              <div class="banner-item__overlay-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+              </div>
+              <div class="banner-item__overlay-btn delete">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </div>
+            </div>
+            <div class="banner-content-preview">
+              <h3>Cisco Catalyst 9300 Series</h3>
+              <p>Giải pháp Switch Enterprise hàng đầu</p>
+            </div>
+          </div>
+          <div class="banner-item__info">
+            <div class="banner-item__meta">
+              <div class="banner-item__title">Cisco Catalyst 9300</div>
+              <div class="banner-item__link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                /danh-muc/cisco-switch
+              </div>
+            </div>
+            <div class="toggle-switch active"></div>
+          </div>
+        </div>
+
+        <!-- Banner 2 -->
+        <div class="banner-item">
+          <div class="banner-item__img banner-preview-2">
+            <div class="banner-item__order">2</div>
+            <div class="banner-item__overlay">
+              <div class="banner-item__overlay-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+              </div>
+              <div class="banner-item__overlay-btn delete">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </div>
+            </div>
+            <div class="banner-content-preview">
+              <h3>Khuyến mãi tháng 4</h3>
+              <p>Giảm đến 15% cho đơn hàng từ 50 triệu</p>
+            </div>
+          </div>
+          <div class="banner-item__info">
+            <div class="banner-item__meta">
+              <div class="banner-item__title">Khuyến mãi tháng 4</div>
+              <div class="banner-item__link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                /uu-dai/thang-4
+              </div>
+            </div>
+            <div class="toggle-switch active"></div>
+          </div>
+        </div>
+
+        <!-- Banner 3 -->
+        <div class="banner-item">
+          <div class="banner-item__img banner-preview-3">
+            <div class="banner-item__order">3</div>
+            <div class="banner-item__overlay">
+              <div class="banner-item__overlay-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+              </div>
+              <div class="banner-item__overlay-btn delete">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </div>
+            </div>
+            <div class="banner-content-preview">
+              <h3>FortiGate Next-Gen Firewall</h3>
+              <p>Bảo mật toàn diện cho doanh nghiệp</p>
+            </div>
+          </div>
+          <div class="banner-item__info">
+            <div class="banner-item__meta">
+              <div class="banner-item__title">FortiGate Firewall</div>
+              <div class="banner-item__link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                /hang/fortinet
+              </div>
+            </div>
+            <div class="toggle-switch active"></div>
+          </div>
+        </div>
+
+        <!-- Banner 4 - Inactive -->
+        <div class="banner-item" style="opacity: 0.5;">
+          <div class="banner-item__img banner-preview-4">
+            <div class="banner-item__order">4</div>
+            <div class="banner-item__overlay">
+              <div class="banner-item__overlay-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+              </div>
+              <div class="banner-item__overlay-btn delete">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </div>
+            </div>
+            <div class="banner-content-preview">
+              <h3>Tuyển đại lý phân phối</h3>
+              <p>Chính sách ưu đãi hấp dẫn cho đại lý</p>
+            </div>
+          </div>
+          <div class="banner-item__info">
+            <div class="banner-item__meta">
+              <div class="banner-item__title">Tuyển đại lý <span class="admin-badge draft" style="margin-left:8px;">Ẩn</span></div>
+              <div class="banner-item__link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                /tuyen-dai-ly
+              </div>
+            </div>
+            <div class="toggle-switch"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Thêm Banner -->
+<div class="modal-overlay" id="bannerModal">
+  <div class="modal">
+    <div class="modal__header">
+      <div class="modal__title">Thêm Banner mới</div>
+      <div class="modal__close" onclick="document.getElementById('bannerModal').classList.remove('show')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </div>
+    </div>
+    <div class="modal__body">
+      <div class="admin-form-group">
+        <label class="admin-form-label">Tiêu đề Banner</label>
+        <input type="text" class="admin-form-input" placeholder="VD: Cisco Catalyst 9300 Series">
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-label">Hình ảnh Banner (1400 x 400 px)</label>
+        <div class="upload-zone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p>Kéo thả hoặc click để upload ảnh</p>
+          <small>PNG, JPG, WebP — tối đa 5MB</small>
+        </div>
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-label">Link URL</label>
+        <input type="text" class="admin-form-input" placeholder="/danh-muc/cisco-switch">
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-label">Alt Text (SEO)</label>
+        <input type="text" class="admin-form-input" placeholder="Mô tả hình ảnh cho SEO">
+      </div>
+      <div class="admin-form-group" style="display:flex;align-items:center;gap:12px;">
+        <label class="admin-form-label" style="margin:0;">Hiển thị</label>
+        <div class="toggle-switch active"></div>
+      </div>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn-outline btn-sm btn-admin" style="color:var(--admin-text-muted);border-color:var(--admin-border);" onclick="document.getElementById('bannerModal').classList.remove('show')">Hủy</button>
+      <button class="btn btn-primary btn-sm btn-admin">Lưu Banner</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

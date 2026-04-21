@@ -1,0 +1,299 @@
+{
+  "projectName": "websitethietbimangbmadver",
+  "frs": [
+    {
+      "id": "FR1",
+      "text": "Người dùng có thể tìm kiếm sản phẩm theo từ khóa (tên, một phần trong tên)"
+    },
+    {
+      "id": "FR2",
+      "text": "Người dùng có thể lọc sản phẩm theo danh mục (số lượng danh mục có thể tăng giảm)"
+    },
+    {
+      "id": "FR3",
+      "text": "Người dùng có thể lọc sản phẩm theo hãng (1 danh mục có 1 hoặc nhiều hãng, 1 hãng có một hoặc nhiều sản phẩm)"
+    },
+    {
+      "id": "FR4",
+      "text": "Người dùng có thể duyệt sản phẩm theo danh mục trên mega menu"
+    },
+    {
+      "id": "FR5",
+      "text": "Người dùng có thể xem sản phẩm dạng lưới trên trang danh mục"
+    },
+    {
+      "id": "FR6",
+      "text": "Người dùng có thể xem chi tiết thông số sản phẩm (Part Number, thông số kỹ thuật, mô tả)"
+    },
+    {
+      "id": "FR7",
+      "text": "Người dùng có thể xem hình ảnh sản phẩm dạng bộ sưu tập"
+    },
+    {
+      "id": "FR8",
+      "text": "Người dùng có thể xem sản phẩm liên quan cùng danh mục"
+    },
+    {
+      "id": "FR9",
+      "text": "Người dùng có thể xem giá sản phẩm dạng \"Liên hệ\" với CTA liên hệ"
+    },
+    {
+      "id": "FR10",
+      "text": "Người dùng có thể xem breadcrumb để hiểu vị trí trong cấu trúc site"
+    },
+    {
+      "id": "FR11",
+      "text": "Người dùng có thể điều hướng qua main menu (Hãng, Tin tức, Giải Pháp, etc.)"
+    },
+    {
+      "id": "FR12",
+      "text": "Người dùng có thể truy cập mega menu với tất cả danh mục và hãng"
+    },
+    {
+      "id": "FR13",
+      "text": "Người dùng có thể xem trang hãng hiển thị tất cả sản phẩm theo hãng"
+    },
+    {
+      "id": "FR14",
+      "text": "Người dùng có thể xem trang danh mục với bộ lọc sub-category"
+    },
+    {
+      "id": "FR15",
+      "text": "Người dùng có thể xem blog được tổ chức theo danh mục (Tin tức, Ưu đãi, Hoạt động công ty)"
+    },
+    {
+      "id": "FR16",
+      "text": "Người dùng có thể đọc bài viết blog chi tiết với nội dung SEO"
+    },
+    {
+      "id": "FR17",
+      "text": "Người dùng có thể di chuyển giữa các danh mục blog"
+    },
+    {
+      "id": "FR18",
+      "text": "Người dùng có thể gửi form liên hệ với tên, email, điện thoại, tin nhắn"
+    },
+    {
+      "id": "FR19",
+      "text": "Người dùng có thể gọi điện trực tiếp qua hotline trên thiết bị di động"
+    },
+    {
+      "id": "FR20",
+      "text": "Người dùng có thể xem thông tin liên hệ công ty (địa chỉ, điện thoại, email)"
+    },
+    {
+      "id": "FR21",
+      "text": "Người dùng có thể xem trang giới thiệu công ty và năng lực"
+    },
+    {
+      "id": "FR22",
+      "text": "Admin có thể quản lý banner carousel (thêm, sửa, xóa, sắp xếp)"
+    },
+    {
+      "id": "FR23",
+      "text": "Admin có thể quản lý bài viết blog (tạo, sửa, xuất bản, xóa)"
+    },
+    {
+      "id": "FR24",
+      "text": "Admin có thể xem trước nội dung trước khi xuất bản"
+    },
+    {
+      "id": "FR25",
+      "text": "Admin có thể quản lý danh mục sản phẩm"
+    },
+    {
+      "id": "FR26",
+      "text": "Admin có thể quản lý hãng"
+    },
+    {
+      "id": "FR27",
+      "text": "Admin có thể xem danh sách yêu cầu báo giá, xuất dạng Excel, cập nhật trạng thái báo giá (Mới → Đang xử lý → Hoàn tất)"
+    },
+    {
+      "id": "FR28",
+      "text": "Admin có dashboard thống kê: tổng sản phẩm, tổng danh mục, tổng yêu cầu mới, yêu cầu báo giá theo tháng"
+    },
+    {
+      "id": "FR29",
+      "text": "Admin có thể cấu hình thông tin các trang chính sách công ty (bảo hành, vận chuyển, thanh toán), About Us, lịch sử và năng lực công ty"
+    },
+    {
+      "id": "FR30",
+      "text": "Người dùng có thể truy cập website trên thiết bị di động với giao diện tối ưu"
+    },
+    {
+      "id": "FR31",
+      "text": "Người dùng có thể truy cập website trên máy tính bảng"
+    },
+    {
+      "id": "FR32",
+      "text": "Người dùng có thể điều hướng qua menu tối ưu cho di động"
+    },
+    {
+      "id": "FR33",
+      "text": "Người dùng có thể xem các chính sách công ty (bảo hành, vận chuyển, thanh toán)"
+    },
+    {
+      "id": "FR34",
+      "text": "Người dùng có thể xem trang About Us với lịch sử và năng lực công ty"
+    }
+  ],
+  "nfrs": [
+    {
+      "id": "NFR1",
+      "text": "Thời gian tải trang < 3 giây trên thiết bị di động"
+    },
+    {
+      "id": "NFR2",
+      "text": "First Contentful Paint < 1.5 giây"
+    },
+    {
+      "id": "NFR3",
+      "text": "Time to Interactive < 3.5 giây"
+    },
+    {
+      "id": "NFR4",
+      "text": "Largest Contentful Paint < 2.5 giây"
+    },
+    {
+      "id": "NFR5",
+      "text": "Hệ thống search phản hồi kết quả trong < 500ms"
+    },
+    {
+      "id": "NFR6",
+      "text": "SSL certificate và HTTPS cho toàn bộ trang"
+    },
+    {
+      "id": "NFR7",
+      "text": "Dữ liệu form liên hệ được bảo vệ"
+    },
+    {
+      "id": "NFR8",
+      "text": "Admin panel yêu cầu authentication"
+    },
+    {
+      "id": "NFR9",
+      "text": "Hỗ trợ 10,000+ visitors/tháng"
+    },
+    {
+      "id": "NFR10",
+      "text": "Có thể mở rộng khi lượng SKU tăng (150K+ products)"
+    },
+    {
+      "id": "NFR11",
+      "text": "Database design cho phép mở rộng danh mục và hãng mới"
+    },
+    {
+      "id": "NFR12",
+      "text": "WCAG 2.1 Level A compliance minimum"
+    },
+    {
+      "id": "NFR13",
+      "text": "Alt text cho tất cả hình ảnh"
+    },
+    {
+      "id": "NFR14",
+      "text": "Semantic HTML structure"
+    },
+    {
+      "id": "NFR15",
+      "text": "Keyboard navigation support"
+    },
+    {
+      "id": "NFR16",
+      "text": "Color contrast ratio 4.5:1 minimum"
+    },
+    {
+      "id": "NFR17",
+      "text": "URL-friendly slug structure"
+    },
+    {
+      "id": "NFR18",
+      "text": "Meta tags (title, description) cho mỗi trang"
+    },
+    {
+      "id": "NFR19",
+      "text": "Structured data (Product schema, Organization schema)"
+    },
+    {
+      "id": "NFR20",
+      "text": "XML sitemap và robots.txt"
+    }
+  ],
+  "uxDrs": [
+    {
+      "id": "UX-DR1",
+      "text": "- \"Smart Search = #1 priority (Mary + Winston consensus)\""
+    },
+    {
+      "id": "UX-DR2",
+      "text": "- \"Mega Menu thay sidebar (Sally)\""
+    },
+    {
+      "id": "UX-DR3",
+      "text": "- \"Mobile-first + click-to-call (Winston)\""
+    },
+    {
+      "id": "UX-DR4",
+      "text": "- \"Solution Pages cho SEO + lead gen (John)\""
+    },
+    {
+      "id": "UX-DR5",
+      "text": "Author: user"
+    },
+    {
+      "id": "UX-DR6",
+      "text": "Date: 2026-04-09"
+    },
+    {
+      "id": "UX-DR7",
+      "text": "ONE Thing Users Do Most: Search & Compare — Kỹ thuật viên tìm thiết bị cụ thể bằng Part Number hoặc thông số, so sánh giữa các hãng/model"
+    },
+    {
+      "id": "UX-DR8",
+      "text": "Critical Action: Find exact specs fast — Khách B2B cần độ chính xác cao, sai Part Number = đặt sai thiết bị"
+    },
+    {
+      "id": "UX-DR9",
+      "text": "Web-based MPA (SEO SSR required for search engine indexing)"
+    },
+    {
+      "id": "UX-DR10",
+      "text": "Mouse/keyboard primary, touch-friendly for mobile"
+    },
+    {
+      "id": "UX-DR11",
+      "text": "Primary: Desktop (kỹ thuật viên văn phòng)"
+    },
+    {
+      "id": "UX-DR12",
+      "text": "Secondary: Mobile (field engineers tra cứu tại site khách hàng)"
+    },
+    {
+      "id": "UX-DR13",
+      "text": "Confidence vs confusion — SPECS rõ ràng, format dễ quét = confidence"
+    },
+    {
+      "id": "UX-DR14",
+      "text": "Trust vs Skepticism — Part Number chính xác, thông tin đầy đủ = trust"
+    },
+    {
+      "id": "UX-DR15",
+      "text": "Efficiency vs Frustration — Fuzzy search nhanh, filter chính xác = efficiency"
+    }
+  ],
+  "archDecisions": [
+    "MySQL 8.x database",
+    "JWT authentication",
+    "Standard JSON API response format",
+    "VPS Ubuntu 22.04 LTS hosting",
+    "Tailwind CSS frontend",
+    "PHP Core OOP backend"
+  ],
+  "summary": {
+    "totalFrs": 34,
+    "totalNfrs": 20,
+    "totalUxs": 15,
+    "totalArchDecisions": 6
+  }
+}

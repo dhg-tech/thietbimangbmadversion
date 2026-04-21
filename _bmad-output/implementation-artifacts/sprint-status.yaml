@@ -1,0 +1,132 @@
+# generated: 2026-04-13
+# last_updated: 2026-04-13T15:00:00Z
+# project: websitethietbimangbmadver
+# project_key: CNTTSHOP
+# tracking_system: file-system
+# story_location: _bmad-output/implementation-artifacts
+# restructuring_note: "Restructured by user type: SYSTEM | USER | ADMIN | SHARED"
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created
+#   - in-progress: Developer actively working
+#   - review: Ready for code review
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective completed
+
+generated: 2026-04-13
+last_updated: 2026-04-13T15:00:00Z
+project: websitethietbimangbmadver
+project_key: CNTTSHOP
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+
+# ==============================================
+# USER TYPE: SYSTEM (E1-E3) - Infrastructure
+# ==============================================
+
+development_status:
+
+  # --- E1: Database & Schema ---
+  epic-1: in-progress
+  e1-s1-database-schema-design: review
+
+  # --- E2: VPS Setup & Infrastructure ---
+  epic-2: backlog
+  e2-s1-vps-setup-infrastructure: backlog
+
+  # --- E3: JWT Authentication ---
+  epic-3: backlog
+  e3-s1-jwt-authentication-system: backlog
+
+  epic-1-retrospective: optional
+  epic-2-retrospective: optional
+  epic-3-retrospective: optional
+
+# ==============================================
+# USER TYPE: USER (E4-E8) - Public UI
+# ==============================================
+
+  # --- E4: Product Discovery ---
+  epic-4: backlog
+  e4-s1-mega-menu-navigation: backlog
+  e4-s2-product-listing-pagination: backlog
+  e4-s3-smart-search: backlog
+  e4-s4-product-detail-page: backlog
+
+  # --- E5: Brand & Category Pages ---
+  epic-5: backlog
+  e5-s1-brand-category-pages: backlog
+
+  # --- E6: Blog & Content ---
+  epic-6: backlog
+  e6-s1-blog-listing-article-detail: backlog
+
+  # --- E7: Contact & Lead Generation ---
+  epic-7: backlog
+  e7-s1-contact-form-company-info: backlog
+  e7-s2-click-to-call-hotline: backlog
+
+  # --- E8: Static Pages & Policies ---
+  epic-8: backlog
+  e8-s1-static-pages: backlog
+
+  epic-4-retrospective: optional
+  epic-5-retrospective: optional
+  epic-6-retrospective: optional
+  epic-7-retrospective: optional
+  epic-8-retrospective: optional
+
+# ==============================================
+# USER TYPE: ADMIN (E9-E13) - Admin UI
+# ==============================================
+
+  # --- E9: Banner & Reference Data Management ---
+  epic-9: backlog
+  e9-s1-banner-management: backlog
+  e9-s2-brand-category-management: backlog
+
+  # --- E10: Product Management ---
+  epic-10: backlog
+  e10-s1-admin-product-management: backlog
+  e10-s2-content-preview: backlog
+
+  # --- E11: Blog Management ---
+  epic-11: backlog
+  e11-s1-admin-blog-crud: backlog
+
+  # --- E12: RFQ Workflow & Exceptions ---
+  epic-12: backlog
+  e12-s1-rfq-list-status-workflow: backlog
+  e12-s2-rfq-exception-handling: backlog
+
+  # --- E13: Admin Dashboard & Reports ---
+  epic-13: backlog
+  e13-s1-admin-dashboard-reports: backlog
+
+  epic-9-retrospective: optional
+  epic-10-retrospective: optional
+  epic-11-retrospective: optional
+  epic-12-retrospective: optional
+  epic-13-retrospective: optional
+
+# ==============================================
+# USER TYPE: SHARED (E14) - Responsive + A11y
+# ==============================================
+
+  # --- E14: Responsive & Accessibility ---
+  epic-14: backlog
+  e14-s1-mobile-responsive-navigation: backlog
+  e14-s2-accessibility-audit-optimization: backlog
+
+  epic-14-retrospective: optional

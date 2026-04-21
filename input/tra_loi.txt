@@ -1,0 +1,6 @@
+Tên brand / sản phẩm : Công ty TNHH Lâm Trường Vinh
+Đầu ra mong muốn:  cả hai (nếu cả hai: ưu tiên thứ tự nào trước : brand-guideline rồi đến design-system)
+Công cụ đích [AI_TOOL]:  Google Stitch
+Nền tảng [PLATFORM]:  cả hai
+Brief ngắn (nếu có):  load file ux-design-specification.md
+Ngôn ngữ prompt: vi

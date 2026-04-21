@@ -1,0 +1,1 @@
+Activate and run the ba-db-prisma-migrate skill. Load the skill from .opencode/skills/ba-db-prisma-migrate/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

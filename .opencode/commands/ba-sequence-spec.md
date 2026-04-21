@@ -1,0 +1,1 @@
+Activate and run the ba-sequence-spec skill. Load the skill from .opencode/skills/ba-sequence-spec/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

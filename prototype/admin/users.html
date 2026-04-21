@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý tài khoản | LTM Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); }
+    .page-header h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .page-header p { color: var(--admin-text-muted); font-size: 14px; }
+
+    .users-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-md);
+    }
+    .user-card {
+      background: var(--admin-surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      text-align: center;
+      transition: all var(--anim-normal);
+      position: relative;
+    }
+    .user-card:hover {
+      border-color: rgba(255,255,255,0.12);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .user-card__avatar {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      margin: 0 auto var(--space-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 800;
+      color: white;
+    }
+    .user-card__avatar.a1 { background: linear-gradient(135deg, #14508C, #4FC3F7); }
+    .user-card__avatar.a2 { background: linear-gradient(135deg, #FF6F00, #FFE082); }
+    .user-card__avatar.a3 { background: linear-gradient(135deg, #2E7D32, #A5D6A7); }
+    .user-card__avatar.a4 { background: linear-gradient(135deg, #6A1B9A, #CE93D8); }
+    .user-card__name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--admin-text);
+      margin-bottom: 4px;
+    }
+    .user-card__email {
+      font-size: 13px;
+      color: var(--admin-text-muted);
+      margin-bottom: var(--space-md);
+    }
+    .user-card__role {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: var(--space-md);
+    }
+    .user-card__role.super { background: rgba(211,47,47,0.15); color: #F87171; }
+    .user-card__role.admin { background: rgba(27,111,168,0.15); color: var(--primary-light); }
+    .user-card__role.editor { background: rgba(46,125,50,0.15); color: #4ADE80; }
+
+    .user-card__stats {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      margin-bottom: var(--space-md);
+    }
+    .user-card__stat {}
+    .user-card__stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--admin-text);
+    }
+    .user-card__stat-label {
+      font-size: 11px;
+      color: var(--admin-text-muted);
+    }
+    .user-card__last-login {
+      font-size: 11px;
+      color: var(--admin-text-muted);
+      margin-bottom: var(--space-md);
+    }
+    .user-card__actions {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+    }
+    .user-card__action {
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--anim-fast);
+      border: 1px solid var(--admin-border);
+      color: var(--admin-text-muted);
+      background: transparent;
+    }
+    .user-card__action:hover { border-color: var(--primary); color: var(--primary-light); }
+    .user-card__action.danger:hover { border-color: var(--error); color: var(--error); }
+
+    .user-card__online {
+      position: absolute;
+      top: var(--space-md);
+      right: var(--space-md);
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--admin-surface);
+    }
+    .user-card__online.active { background: var(--success); }
+    .user-card__online.offline { background: var(--admin-border); }
+
+    /* Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: var(--admin-surface); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-lg); width: 480px; max-width: 90vw; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+    .modal__header { padding: var(--space-lg); border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: space-between; }
+    .modal__title { font-size: 18px; font-weight: 700; }
+    .modal__close { color: var(--admin-text-muted); cursor: pointer; padding: 4px; border-radius: var(--radius-sm); }
+    .modal__close:hover { background: var(--admin-hover); color: var(--admin-text); }
+    .modal__close svg { width: 20px; height: 20px; }
+    .modal__body { padding: var(--space-lg); }
+    .modal__footer { padding: var(--space-md) var(--space-lg); border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: flex-end; gap: var(--space-sm); }
+    .admin-form-group { margin-bottom: var(--space-md); }
+    .admin-form-label { display: block; font-size: 13px; font-weight: 600; color: var(--admin-text); margin-bottom: 6px; }
+    .admin-form-input, .admin-form-select { width: 100%; padding: 10px 14px; background: var(--admin-bg); border: 1px solid var(--admin-border); border-radius: var(--radius-md); color: var(--admin-text); font-size: 14px; outline: none; }
+    .admin-form-input:focus, .admin-form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(27,111,168,0.2); }
+    .admin-form-input::placeholder { color: var(--admin-text-muted); }
+
+    .role-cards { display: flex; gap: var(--space-sm); }
+    .role-card {
+      flex: 1;
+      padding: var(--space-md);
+      background: var(--admin-bg);
+      border: 2px solid var(--admin-border);
+      border-radius: var(--radius-md);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--anim-fast);
+    }
+    .role-card:hover { border-color: rgba(255,255,255,0.2); }
+    .role-card.selected { border-color: var(--primary); background: rgba(27,111,168,0.1); }
+    .role-card__icon { font-size: 24px; margin-bottom: 6px; }
+    .role-card__name { font-size: 13px; font-weight: 600; color: var(--admin-text); }
+    .role-card__desc { font-size: 11px; color: var(--admin-text-muted); margin-top: 2px; }
+  </style>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__logo">
+      <div class="admin-sidebar__logo-icon">LTM</div>
+      <div class="admin-sidebar__logo-text">LTM Admin <small>Management Panel</small></div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Main</div>
+        <div class="admin-nav__item"><a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Dashboard</a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Quản lý</div>
+        <div class="admin-nav__item"><a href="products.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Sản phẩm</a></div>
+        <div class="admin-nav__item"><a href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Danh mục</a></div>
+        <div class="admin-nav__item"><a href="brands.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/></svg> Hãng sản xuất</a></div>
+        <div class="admin-nav__item"><a href="banners.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> Banner</a></div>
+        <div class="admin-nav__item"><a href="pages.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> Nội dung</a></div>
+        <div class="admin-nav__item"><a href="promotions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg> Ưu đãi</a></div>
+        <div class="admin-nav__item"><a href="inquiries.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg> Yêu cầu báo giá <span class="admin-nav__badge">5</span></a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Hệ thống</div>
+        <div class="admin-nav__item active"><a href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Tài khoản</a></div>
+        <div class="admin-nav__item"><a href="activity-log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg> Nhật ký</a></div>
+        <div class="admin-nav__item"><a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg> Cài đặt</a></div>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <input type="text" class="admin-topbar__search" placeholder="🔍 Tìm kiếm...">
+      <div class="admin-topbar__right">
+        <button class="admin-topbar__notif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="admin-topbar__notif-badge"></div></button>
+        <div class="admin-topbar__user"><div class="admin-topbar__avatar">A</div><span class="admin-topbar__name">Admin</span></div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div class="page-header">
+        <div>
+          <h1>👤 Quản lý tài khoản</h1>
+          <p>Quản lý tài khoản admin và phân quyền truy cập</p>
+        </div>
+        <button class="btn btn-primary btn-admin" onclick="document.getElementById('addUserModal').classList.add('show')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11v-1M22 15v-1M22 7v-1"/></svg>
+          Thêm tài khoản
+        </button>
+      </div>
+
+      <div class="users-grid">
+        <!-- Super Admin -->
+        <div class="user-card">
+          <div class="user-card__online active"></div>
+          <div class="user-card__avatar a1">H</div>
+          <div class="user-card__name">Nguyễn Thanh Hà</div>
+          <div class="user-card__email">ha.nt@thietbimang.vn</div>
+          <div class="user-card__role super">Super Admin</div>
+          <div class="user-card__stats">
+            <div class="user-card__stat">
+              <div class="user-card__stat-value">1,284</div>
+              <div class="user-card__stat-label">Thao tác</div>
+            </div>
+            <div class="user-card__stat">
+              <div class="user-card__stat-value">156</div>
+              <div class="user-card__stat-label">SP đã thêm</div>
+            </div>
+          </div>
+          <div class="user-card__last-login">🟢 Đang online</div>
+          <div class="user-card__actions">
+            <button class="user-card__action">Sửa</button>
+            <button class="user-card__action">Đổi MK</button>
+          </div>
+        </div>
+
+        <!-- Admin -->
+        <div class="user-card">
+          <div class="user-card__online active"></div>
+          <div class="user-card__avatar a2">T</div>
+          <div class="user-card__name">Trần Minh Tuấn</div>
+          <div class="user-card__email">tuan.tm@thietbimang.vn</div>
+          <div class="user-card__role admin">Admin</div>
+          <div class="user-card__stats">
+            <div class="user-card__stat">
+              <div class="user-card__stat-value">876</div>
+              <div class="user-card__stat-label">Thao tác</div>
+            </div>
+            <div class="user-card__stat">
+              <div class="user-card__stat-value">2,340</div>
+              <div class="user-card__stat-label">SP đã thêm</div>
+            </div>
+          </div>
+          <div class="user-card__last-login">🟢 Online 5 phút trước</div>
+          <div class="user-card__actions">
+            <button class="user-card__action">Sửa</button>
+            <button class="user-card__action">Đổi MK</button>
+            <button class="user-card__action danger">Khóa</button>
+          </div>
+        </div>
+
+        <!-- Editor -->
+        <div class="user-card">
+          <div class="user-card__online offline"></div>
+          <div class="user-card__avatar a3">L</div>
+          <div class="user-card__name">Lê Thị Lan</div>
+          <div class="user-card__email">lan.lt@thietbimang.vn</div>
+          <div class="user-card__role editor">Editor</div>
+          <div class="user-card__stats">
+            <div class="user-card__stat">
+              <div class="user-card__stat-value">245</div>
+              <div class="user-card__stat-label">Thao tác</div>
+            </div>
+            <div class="user-card__stat">
+              <div class="user-card__stat-value">12</div>
+              <div class="user-card__stat-label">Bài viết</div>
+            </div>
+          </div>
+          <div class="user-card__last-login">⚫ Offline — 01/04 lúc 17:30</div>
+          <div class="user-card__actions">
+            <button class="user-card__action">Sửa</button>
+            <button class="user-card__action">Đổi MK</button>
+            <button class="user-card__action danger">Khóa</button>
+          </div>
+        </div>
+
+        <!-- Admin 2 -->
+        <div class="user-card">
+          <div class="user-card__online offline"></div>
+          <div class="user-card__avatar a4">P</div>
+          <div class="user-card__name">Phạm Quốc Bình</div>
+          <div class="user-card__email">binh.pq@thietbimang.vn</div>
+          <div class="user-card__role admin">Admin</div>
+          <div class="user-card__stats">
+            <div class="user-card__stat">
+              <div class="user-card__stat-value">432</div>
+              <div class="user-card__stat-label">Thao tác</div>
+            </div>
+            <div class="user-card__stat">
+              <div class="user-card__stat-value">890</div>
+              <div class="user-card__stat-label">SP đã thêm</div>
+            </div>
+          </div>
+          <div class="user-card__last-login">⚫ Offline — 31/03 lúc 18:00</div>
+          <div class="user-card__actions">
+            <button class="user-card__action">Sửa</button>
+            <button class="user-card__action">Đổi MK</button>
+            <button class="user-card__action danger">Khóa</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add User -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal">
+    <div class="modal__header">
+      <div class="modal__title">Thêm tài khoản admin</div>
+      <div class="modal__close" onclick="document.getElementById('addUserModal').classList.remove('show')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </div>
+    </div>
+    <div class="modal__body">
+      <div class="admin-form-group">
+        <label class="admin-form-label">Họ và tên</label>
+        <input type="text" class="admin-form-input" placeholder="Nguyễn Văn A">
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-label">Email đăng nhập</label>
+        <input type="email" class="admin-form-input" placeholder="email@thietbimang.vn">
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-label">Mật khẩu</label>
+        <input type="password" class="admin-form-input" placeholder="Tối thiểu 8 ký tự">
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-label">Vai trò</label>
+        <div class="role-cards">
+          <div class="role-card">
+            <div class="role-card__icon">👑</div>
+            <div class="role-card__name">Super Admin</div>
+            <div class="role-card__desc">Toàn quyền</div>
+          </div>
+          <div class="role-card selected">
+            <div class="role-card__icon">🛡️</div>
+            <div class="role-card__name">Admin</div>
+            <div class="role-card__desc">CRUD đầy đủ</div>
+          </div>
+          <div class="role-card">
+            <div class="role-card__icon">✏️</div>
+            <div class="role-card__name">Editor</div>
+            <div class="role-card__desc">Sửa nội dung</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn-outline btn-sm btn-admin" style="color:var(--admin-text-muted);border-color:var(--admin-border);" onclick="document.getElementById('addUserModal').classList.remove('show')">Hủy</button>
+      <button class="btn btn-primary btn-sm btn-admin">Tạo tài khoản</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

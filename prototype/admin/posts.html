@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tin Bài | LTM Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .admin-table-card { background: var(--admin-surface); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 24px; margin-top: 24px; }
+    .post-thumb { width: 60px; height: 40px; border-radius: 6px; object-fit: cover; background: #1e293b; display: inline-block; vertical-align: middle; margin-right: 12px; }
+    .post-title { font-weight: 600; color: var(--admin-text); display: block; margin-bottom: 4px; }
+    .post-meta { font-size: 12px; color: var(--admin-text-muted); }
+    .badge-published { background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; border: 1px solid rgba(16,185,129,0.2); }
+    .badge-draft { background: rgba(245, 158, 11, 0.1); color: #f59e0b; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; border: 1px solid rgba(245,158,11,0.2); }
+    .action-btn { background: none; border: none; font-size: 16px; cursor: pointer; color: var(--admin-text-muted); transition: 0.2s; padding: 4px; }
+    .action-btn:hover { color: var(--primary); }
+    .action-btn.delete:hover { color: #ef4444; }
+    .tab-nav { display: flex; gap: 24px; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 24px; }
+    .tab-item { padding: 12px 0; color: var(--admin-text-muted); cursor: pointer; border-bottom: 2px solid transparent; font-weight: 500; }
+    .tab-item.active { color: var(--primary-light); border-bottom-color: var(--primary-light); }
+  </style>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <!-- SIDEBAR (Rút gọn cho mẫu) -->
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__logo">
+      <div class="admin-sidebar__logo-text">LTM Admin</div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Main</div>
+        <div class="admin-nav__item"><a href="index.html">Dashboard</a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Quản lý</div>
+        <div class="admin-nav__item"><a href="products.html">Sản phẩm</a></div>
+        <div class="admin-nav__item"><a href="brands.html">Hãng sản xuất</a></div>
+        <div class="admin-nav__item active"><a href="posts.html">Tin bài</a></div>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <input type="text" class="admin-topbar__search" placeholder="🔍 Tìm kiếm bài viết...">
+      <div class="admin-topbar__right">
+        <div class="admin-topbar__user"><span class="admin-topbar__name">Admin</span></div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+        <div>
+          <h1 style="font-size:24px;font-weight:800;margin-bottom:4px;">Quản lý Tin bài</h1>
+          <p style="color:var(--admin-text-muted);font-size:14px;">Quản lý bài viết blog, tin tức và giải pháp công nghệ</p>
+        </div>
+        <a href="post-form.html" class="btn btn-primary" style="border-radius:8px;padding:10px 20px;font-weight:600;font-size:14px;background:var(--primary);color:white;border:none;text-decoration:none;">+ Viết bài mới</a>
+      </div>
+
+      <div class="admin-table-card">
+        <div class="tab-nav">
+          <div class="tab-item active">Tất cả (124)</div>
+          <div class="tab-item">Đã xuất bản (110)</div>
+          <div class="tab-item">Bản nháp (14)</div>
+        </div>
+
+        <table class="admin-table" style="width: 100%; text-align: left; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--admin-text-muted); font-size: 13px;">
+              <th style="padding: 12px 0;width:40%;">Bài viết</th>
+              <th>Chuyên mục</th>
+              <th>Tác giả</th>
+              <th>Ngày đăng</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <td style="padding: 16px 0;">
+                <div style="display: flex; align-items: center;">
+                  <div class="post-thumb"></div>
+                  <div>
+                    <span class="post-title">Giải pháp mạng Cisco cho doanh nghiệp SME 2026</span>
+                    <span class="post-meta">slug: giai-phap-mang-cisco-sme</span>
+                  </div>
+                </div>
+              </td>
+              <td style="color:var(--admin-text-muted);">Giải pháp</td>
+              <td>Admin</td>
+              <td style="color:var(--admin-text-muted);">03/04/2026</td>
+              <td><span class="badge-published">Đã xuất bản</span></td>
+              <td>
+                <a href="post-form.html" class="action-btn" title="Chỉnh sửa">✏️</a>
+                <button class="action-btn" title="Xem trước">👁️</button>
+                <button class="action-btn delete" title="Xóa">🗑️</button>
+              </td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <td style="padding: 16px 0;">
+                <div style="display: flex; align-items: center;">
+                  <div class="post-thumb" style="background:#334155;"></div>
+                  <div>
+                    <span class="post-title">So sánh Aruba Instant On và UniFi: Đâu là lựa chọn tốt?</span>
+                    <span class="post-meta">slug: so-sanh-aruba-va-unifi</span>
+                  </div>
+                </div>
+              </td>
+              <td style="color:var(--admin-text-muted);">Đánh giá SP</td>
+              <td>TechTeam</td>
+              <td style="color:var(--admin-text-muted);">02/04/2026</td>
+              <td><span class="badge-draft">Bản nháp</span></td>
+              <td>
+                <a href="post-form.html" class="action-btn" title="Chỉnh sửa">✏️</a>
+                <button class="action-btn" title="Xem trước">👁️</button>
+                <button class="action-btn delete" title="Xóa">🗑️</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ưu đãi / Blog | LTM Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); }
+    .page-header h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .page-header p { color: var(--admin-text-muted); font-size: 14px; }
+
+    .promo-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: var(--space-lg);
+      border-bottom: 2px solid rgba(255,255,255,0.05);
+    }
+    .promo-tab {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--admin-text-muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      transition: all var(--anim-fast);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .promo-tab:hover { color: var(--admin-text); }
+    .promo-tab.active { color: var(--primary-light); border-bottom-color: var(--primary-light); }
+    .promo-tab__count {
+      background: var(--admin-hover);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .promo-tab.active .promo-tab__count {
+      background: rgba(27,111,168,0.2);
+      color: var(--primary-light);
+    }
+
+    .promo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-md);
+    }
+    .promo-card {
+      background: var(--admin-surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: all var(--anim-normal);
+    }
+    .promo-card:hover {
+      border-color: rgba(255,255,255,0.12);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .promo-card__img {
+      aspect-ratio: 16/9;
+      position: relative;
+      overflow: hidden;
+    }
+    .promo-card__img-inner {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px;
+    }
+    .promo-card__img-inner.g1 { background: linear-gradient(135deg, #14508C, #4FC3F7); }
+    .promo-card__img-inner.g2 { background: linear-gradient(135deg, #FF6F00, #FFE082); }
+    .promo-card__img-inner.g3 { background: linear-gradient(135deg, #2E7D32, #A5D6A7); }
+    .promo-card__img-inner.g4 { background: linear-gradient(135deg, #6A1B9A, #CE93D8); }
+    .promo-card__img-inner.g5 { background: linear-gradient(135deg, #0D47A1, #42A5F5); }
+    .promo-card__status {
+      position: absolute;
+      top: var(--space-sm);
+      right: var(--space-sm);
+    }
+    .promo-card__body { padding: var(--space-md); }
+    .promo-card__date {
+      font-size: 11px;
+      color: var(--admin-text-muted);
+      margin-bottom: 6px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .promo-card__title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--admin-text);
+      margin-bottom: 8px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .promo-card__excerpt {
+      font-size: 13px;
+      color: var(--admin-text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: var(--space-md);
+    }
+    .promo-card__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: var(--space-sm);
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .promo-card__views {
+      font-size: 12px;
+      color: var(--admin-text-muted);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .promo-card__views svg { width: 14px; height: 14px; }
+    .promo-card__actions { display: flex; gap: var(--space-xs); }
+    .promo-card__action {
+      width: 30px; height: 30px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--admin-text-muted);
+      transition: all var(--anim-fast);
+      cursor: pointer;
+    }
+    .promo-card__action:hover { background: var(--admin-hover); color: var(--admin-text); }
+    .promo-card__action.delete:hover { background: rgba(211,47,47,0.15); color: var(--error); }
+    .promo-card__action svg { width: 15px; height: 15px; }
+  </style>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__logo">
+      <div class="admin-sidebar__logo-icon">LTM</div>
+      <div class="admin-sidebar__logo-text">LTM Admin <small>Management Panel</small></div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Main</div>
+        <div class="admin-nav__item"><a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Dashboard</a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Quản lý</div>
+        <div class="admin-nav__item"><a href="products.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Sản phẩm</a></div>
+        <div class="admin-nav__item"><a href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Danh mục</a></div>
+        <div class="admin-nav__item"><a href="brands.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/></svg> Hãng sản xuất</a></div>
+        <div class="admin-nav__item"><a href="banners.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Banner</a></div>
+        <div class="admin-nav__item"><a href="pages.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> Nội dung</a></div>
+        <div class="admin-nav__item active"><a href="promotions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg> Ưu đãi</a></div>
+        <div class="admin-nav__item"><a href="inquiries.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg> Yêu cầu báo giá <span class="admin-nav__badge">5</span></a></div>
+      </div>
+      <div class="admin-nav__section">
+        <div class="admin-nav__section-title">Hệ thống</div>
+        <div class="admin-nav__item"><a href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Tài khoản</a></div>
+        <div class="admin-nav__item"><a href="activity-log.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg> Nhật ký</a></div>
+        <div class="admin-nav__item"><a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg> Cài đặt</a></div>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <input type="text" class="admin-topbar__search" placeholder="🔍 Tìm bài viết...">
+      <div class="admin-topbar__right">
+        <button class="admin-topbar__notif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="admin-topbar__notif-badge"></div></button>
+        <div class="admin-topbar__user"><div class="admin-topbar__avatar">A</div><span class="admin-topbar__name">Admin</span></div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div class="page-header">
+        <div>
+          <h1>📰 Ưu đãi & Blog</h1>
+          <p>Quản lý bài viết khuyến mãi, tin tức và blog</p>
+        </div>
+        <a href="promotion-form.html" class="btn btn-primary btn-admin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M12 5v14M5 12h14"/></svg>
+          Viết bài mới
+        </a>
+      </div>
+
+      <div class="promo-tabs">
+        <div class="promo-tab active">Tất cả <span class="promo-tab__count">8</span></div>
+        <div class="promo-tab">Đã đăng <span class="promo-tab__count">5</span></div>
+        <div class="promo-tab">Bản nháp <span class="promo-tab__count">3</span></div>
+      </div>
+
+      <div class="promo-grid">
+        <!-- Card 1 -->
+        <div class="promo-card">
+          <div class="promo-card__img">
+            <div class="promo-card__img-inner g1">🔥</div>
+            <div class="promo-card__status"><span class="admin-badge active">Đã đăng</span></div>
+          </div>
+          <div class="promo-card__body">
+            <div class="promo-card__date">📅 01/04/2026</div>
+            <div class="promo-card__title">Khuyến mãi tháng 4 — Giảm đến 15% thiết bị Cisco</div>
+            <div class="promo-card__excerpt">Chương trình ưu đãi đặc biệt cho đơn hàng Cisco Catalyst và Meraki. Áp dụng cho đơn từ 50 triệu trở lên.</div>
+            <div class="promo-card__footer">
+              <div class="promo-card__views">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                1,234 lượt xem
+              </div>
+              <div class="promo-card__actions">
+                <div class="promo-card__action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></div>
+                <div class="promo-card__action delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="promo-card">
+          <div class="promo-card__img">
+            <div class="promo-card__img-inner g2">🛡️</div>
+            <div class="promo-card__status"><span class="admin-badge active">Đã đăng</span></div>
+          </div>
+          <div class="promo-card__body">
+            <div class="promo-card__date">📅 28/03/2026</div>
+            <div class="promo-card__title">FortiGate 60F — Giải pháp bảo mật cho SMB</div>
+            <div class="promo-card__excerpt">Đánh giá chi tiết dòng FortiGate 60F, firewall next-gen phù hợp cho doanh nghiệp vừa và nhỏ với giá tốt nhất.</div>
+            <div class="promo-card__footer">
+              <div class="promo-card__views">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                876 lượt xem
+              </div>
+              <div class="promo-card__actions">
+                <div class="promo-card__action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></div>
+                <div class="promo-card__action delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="promo-card">
+          <div class="promo-card__img">
+            <div class="promo-card__img-inner g3">📶</div>
+            <div class="promo-card__status"><span class="admin-badge active">Đã đăng</span></div>
+          </div>
+          <div class="promo-card__body">
+            <div class="promo-card__date">📅 22/03/2026</div>
+            <div class="promo-card__title">Top 5 Access Point WiFi 6 tốt nhất 2026</div>
+            <div class="promo-card__excerpt">So sánh chi tiết 5 dòng Access Point WiFi 6 của Cisco, Aruba, Cambium, Ruckus và MikroTik.</div>
+            <div class="promo-card__footer">
+              <div class="promo-card__views">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                2,105 lượt xem
+              </div>
+              <div class="promo-card__actions">
+                <div class="promo-card__action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></div>
+                <div class="promo-card__action delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 - Draft -->
+        <div class="promo-card" style="opacity:0.7;">
+          <div class="promo-card__img">
+            <div class="promo-card__img-inner g4">🎁</div>
+            <div class="promo-card__status"><span class="admin-badge draft">Bản nháp</span></div>
+          </div>
+          <div class="promo-card__body">
+            <div class="promo-card__date">📅 -- chưa đăng</div>
+            <div class="promo-card__title">Combo tiết kiệm: Switch + AP cho văn phòng 50 người</div>
+            <div class="promo-card__excerpt">Gói giải pháp trọn bộ hạ tầng mạng cho văn phòng 50 nhân viên với ngân sách tối ưu.</div>
+            <div class="promo-card__footer">
+              <div class="promo-card__views">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                Đang soạn
+              </div>
+              <div class="promo-card__actions">
+                <div class="promo-card__action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></div>
+                <div class="promo-card__action delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="promo-card">
+          <div class="promo-card__img">
+            <div class="promo-card__img-inner g5">🏢</div>
+            <div class="promo-card__status"><span class="admin-badge active">Đã đăng</span></div>
+          </div>
+          <div class="promo-card__body">
+            <div class="promo-card__date">📅 15/03/2026</div>
+            <div class="promo-card__title">Tuyển đại lý phân phối thiết bị mạng 2026</div>
+            <div class="promo-card__excerpt">LTM mở rộng hệ thống đại lý toàn quốc. Chính sách chiết khấu hấp dẫn, hỗ trợ marketing.</div>
+            <div class="promo-card__footer">
+              <div class="promo-card__views">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                543 lượt xem
+              </div>
+              <div class="promo-card__actions">
+                <div class="promo-card__action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></div>
+                <div class="promo-card__action delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6 - Draft -->
+        <div class="promo-card" style="opacity:0.7;">
+          <div class="promo-card__img">
+            <div class="promo-card__img-inner g1">📝</div>
+            <div class="promo-card__status"><span class="admin-badge draft">Bản nháp</span></div>
+          </div>
+          <div class="promo-card__body">
+            <div class="promo-card__date">📅 -- chưa đăng</div>
+            <div class="promo-card__title">Hướng dẫn chọn Switch Layer 2 vs Layer 3</div>
+            <div class="promo-card__excerpt">Bài chia sẻ kiến thức giúp khách hàng phân biệt và lựa chọn switch phù hợp nhu cầu.</div>
+            <div class="promo-card__footer">
+              <div class="promo-card__views">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                Đang soạn
+              </div>
+              <div class="promo-card__actions">
+                <div class="promo-card__action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></div>
+                <div class="promo-card__action delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

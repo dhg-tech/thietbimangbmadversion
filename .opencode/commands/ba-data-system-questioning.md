@@ -1,0 +1,1 @@
+Activate and run the ba-data-system-questioning skill. Load the skill from .opencode/skills/ba-data-system-questioning/SKILL.md and follow all instructions in that file. Pass any provided arguments as context to the skill.

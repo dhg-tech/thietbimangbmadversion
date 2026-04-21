@@ -1,0 +1,72 @@
+[
+  {
+    "id": "E1",
+    "name": "Foundation & Auth",
+    "frs": [],
+    "stories": 3,
+    "nhoms": "Nhóm 7: JWT Auth | Nhóm 4: Brands & Categories seed"
+  },
+  {
+    "id": "E2",
+    "name": "Product Discovery",
+    "frs": [
+      "FR1-FR14"
+    ],
+    "stories": 5,
+    "nhoms": "Nhóm 6: Smart Search | Nhóm 2: Product read-only"
+  },
+  {
+    "id": "E3",
+    "name": "Blog & Content",
+    "frs": [
+      "FR15-FR17"
+    ],
+    "stories": 2,
+    "nhoms": "Nhóm 2: Blog CRUD | Nhóm 6: Blog lookup"
+  },
+  {
+    "id": "E4",
+    "name": "Contact & Lead Gen",
+    "frs": [
+      "FR18-FR21"
+    ],
+    "stories": 2,
+    "nhoms": "Nhóm 1: Lead process | Nhóm 6: Contact lookup"
+  },
+  {
+    "id": "E5",
+    "name": "Static Pages",
+    "frs": [
+      "FR33-FR34"
+    ],
+    "stories": 1,
+    "nhoms": "Nhóm 6: Tra cuứu tinh"
+  },
+  {
+    "id": "E6",
+    "name": "Admin Content Mgmt",
+    "frs": [
+      "FR22-FR26"
+    ],
+    "stories": 4,
+    "nhoms": "Nhóm 2: Full CRUD | Nhóm 4: Reference Data mgmt"
+  },
+  {
+    "id": "E7",
+    "name": "Admin RFQ & Dashboard",
+    "frs": [
+      "FR27-FR29"
+    ],
+    "stories": 3,
+    "nhoms": "Nhóm 1: RFQ Process | Nhóm 3: Exception | Nhóm 5: Reports"
+  },
+  {
+    "id": "E8",
+    "name": "Responsive & Accessibility",
+    "frs": [
+      "FR30-FR32"
+    ],
+    "stories": 2,
+    "nhoms": "Nhóm 6: Mobile lookup | Nhóm 7: Mobile auth"
+  }
+]
